@@ -4,7 +4,7 @@ Tags: YOOtheme, YOOtheme Pro, Page Builder
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.9.6
+Stable tag: 1.10.0
 License: GNU General Public License version 3
 License URI: https://gnu.org/licenses/gpl-3.0
 
@@ -43,6 +43,12 @@ This plugin adds more elements to the element library of the YOOtheme Pro page b
 10. Lottie Element
 
 == Changelog ==
+
+= 1.10.0 =
+
+- added prefix option to counter element
+- added options to remove the space after the prefix and before the unit to counter element
+- fixed number 0 not rendered in counter element
 
 = 1.9.6 =
 

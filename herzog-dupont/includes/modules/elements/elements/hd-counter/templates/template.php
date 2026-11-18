@@ -81,6 +81,17 @@ $textEl = $this->el('span', [
 
 ]);
 
+$prefixEl = $this->el('span', [
+
+    'class' => [
+        'el-prefix',
+        'uk-{number_size} {@prefix_size: number-size}',
+        'uk-{prefix_size} {@!prefix_size: number-size}',
+        'uk-text-{number_color}',
+    ],
+
+]);
+
 $numberEl = $this->el('span', [
 
     'class' => [
@@ -101,6 +112,34 @@ $unitEl = $this->el('span', [
     ],
 
 ]);
+
+// The prefix, the number and the unit are joined without whitespace between their tags.
+// A line break between inline elements in the markup renders as a space, which would
+// add to the spaces set here and could not be removed.
+$counter = '';
+
+// The counter can count to 0, so only an empty number field means that there is no number.
+$hasNumber = (string) $props['number'] !== '';
+
+if ((string) $props['prefix'] !== '') {
+    $counter .= $prefixEl($props) . $props['prefix'] . $prefixEl->end();
+
+    if ($hasNumber && !$props['prefix_space_remove']) {
+        $counter .= ' ';
+    }
+}
+
+if ($hasNumber) {
+    $counter .= $numberEl($props) . $props['number'] . $numberEl->end();
+}
+
+if ($props['unit']) {
+    if ($hasNumber && !$props['unit_space_remove']) {
+        $counter .= ' ';
+    }
+
+    $counter .= $unitEl($props) . $props['unit'] . $unitEl->end();
+}
 
 ?>
 <?php echo $el($props, $attrs) ?>
@@ -131,8 +170,7 @@ $unitEl = $this->el('span', [
             </svg>
 
             <div class="uk-position-center uk-overlay">
-                <?php if ($props['number']) : ?><?php echo $numberEl($props) ?><?php echo $props['number'] ?></span><?php endif ?>
-                <?php if ($props['unit']) : ?><?php echo $unitEl($props) ?><?php echo ' ' ?><?php echo $props['unit'] ?></span><?php endif ?>
+                <?php echo $counter ?>
                 <?php if ($props['text']) : ?><?php echo $textEl($props) ?><?php echo '<br>' ?><?php echo $props['text'] ?></span><?php endif ?>
             </div>
 
@@ -141,8 +179,7 @@ $unitEl = $this->el('span', [
     <?php else : ?>
 
         <div>
-            <?php if ($props['number']) : ?><?php echo $numberEl($props) ?><?php echo $props['number'] ?></span><?php endif ?>
-            <?php if ($props['unit']) : ?><?php echo $unitEl($props) ?><?php echo ' ' ?><?php echo $props['unit'] ?></span><?php endif ?>
+            <?php echo $counter ?>
             <?php if ($props['text']) : ?><?php echo $textEl($props) ?><?php echo '<br>' ?><?php echo $props['text'] ?></span><?php endif ?>
         </div>
 

@@ -27,7 +27,7 @@ class Herzogdupont {
         if ( defined( 'HERZOGDUPONT_VERSION' ) ) {
             $this->version = HERZOGDUPONT_VERSION;
         } else {
-            $this->version = '1.9.6';
+            $this->version = '1.10.0';
         }
         $this->plugin_name = 'herzogdupont';
 

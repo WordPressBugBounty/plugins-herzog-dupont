@@ -17,7 +17,7 @@ return [
 
             // Don't render element if content fields are empty
             return $node->props['text'] != '' ||
-                $node->props['number']  ||
+                (string) $node->props['number'] !== '' ||
                 ($node->props['percentage'] &&
                     $node->props['duration']);
         },
