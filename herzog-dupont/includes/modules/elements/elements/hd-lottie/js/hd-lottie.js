@@ -14,6 +14,7 @@ class hdLottie {
 		this.speed = this.player.dataset.speed ? Math.abs(parseFloat(this.player.dataset.speed)) : 1;
 		this.step = 0;
 		this.isComplete = false;
+		this.isStarted = false;
 		this.rendererSettings = {};
 		this.rendererSettings.preserveAspectRatio = this.player.dataset.preserveAspectRatioAlignmentValue + ' ' + this.player.dataset.preserveAspectRatioReference;
 	}
@@ -75,9 +76,18 @@ class hdLottie {
 					io.observe(this.player);
 					break;
 				case 'click':
+					// the first click plays, further clicks pause and resume, a click after the end plays again
 					this.player.addEventListener('click', () => {
-						anim.playSegments(anim.initialSegment, true);
-					}, { once: true });
+						if (!this.isStarted || this.isComplete) {
+							anim.playSegments(anim.initialSegment, true);
+							this.isStarted = true;
+							this.isComplete = false;
+						} else if (anim.isPaused) {
+							anim.play();
+						} else {
+							anim.pause();
+						}
+					});
 
 					break;
 				case 'mouseenter':

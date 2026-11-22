@@ -1,0 +1,7 @@
+<?php
+
+/* Herzog Dupont for YOOtheme Pro Copyright (C) 2019-2026 Thomas Weidlich GNU GPL v3 */
+
+namespace YOOtheme;
+
+return [];

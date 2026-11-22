@@ -2,6 +2,8 @@
 
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2019-2026 Thomas Weidlich GNU GPL v3 */
 
+namespace YOOtheme;
+
 $el = $this->el('div', [
 
     'class' => [
@@ -17,7 +19,7 @@ $lottie = $this->el('div', [
     ],
 
     'data-name' => $props['animation-name'] ?? uniqid('hd-'),
-    'data-animation-path' => realpath($props['path']) ? '/' . $props['path'] : $props['path'],
+    'data-animation-path' => Url::to((string) $props['path']),
     'data-renderer' => $props['renderer'],
     'data-preserve-aspect-ratio-alignment-value' => $props['preserve-aspect-ratio-alignment-value'],
     'data-preserve-aspect-ratio-reference' => $props['preserve-aspect-ratio-reference'],
@@ -30,6 +32,11 @@ $lottie = $this->el('div', [
     'data-animation-end' => $props['animation-end'],
 
 ]);
+
+// The click trigger needs the click on the animation, a link would overlay it
+if ($props['trigger'] === 'click') {
+    $props['link'] = '';
+}
 
 // Link and Lightbox
 $link = $this->el('a', [

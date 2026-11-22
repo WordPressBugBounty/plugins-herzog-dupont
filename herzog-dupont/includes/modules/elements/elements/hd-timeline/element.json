@@ -937,6 +937,7 @@
         "position_top": "${builder.position_top}",
         "position_bottom": "${builder.position_bottom}",
         "position_z_index": "${builder.position_z_index}",
+        "blend": "${builder.blend}",
         "margin": "${builder.margin}",
         "margin_remove_top": "${builder.margin_remove_top}",
         "margin_remove_bottom": "${builder.margin_remove_bottom}",
@@ -966,8 +967,19 @@
             "editor": "code",
             "mode": "css",
             "attrs": {
-                "debounce": 500
-            }
+                "debounce": 500,
+                "hints": [
+                    ".el-element",
+                    ".el-item",
+                    ".el-title",
+                    ".el-meta",
+                    ".el-content",
+                    ".el-image",
+                    ".el-link",
+                    ".el-timeline-icon"
+                ]
+            },
+            "source": true
         },
         "transform": "${builder.transform}"
     },
@@ -1132,6 +1144,7 @@
                                 "position_top",
                                 "position_bottom",
                                 "position_z_index",
+                                "blend",
                                 "margin",
                                 "margin_remove_top",
                                 "margin_remove_bottom",
