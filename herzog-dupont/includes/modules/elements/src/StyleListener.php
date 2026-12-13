@@ -4,6 +4,8 @@
 
 namespace HerzogDupont;
 
+// No direct access to this file
+defined('ABSPATH') or die();
 
 use YOOtheme\Config;
 use YOOtheme\Theme\Styler\StylerConfig;

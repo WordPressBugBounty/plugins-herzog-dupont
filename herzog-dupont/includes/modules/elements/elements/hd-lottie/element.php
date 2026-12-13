@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     'name' => 'hd-lottie',
     'title' => 'HD Lottie',
@@ -34,14 +37,21 @@ return [
         'content' => __DIR__ . '/templates/content.php',
     ],
     'transforms' => [
-        'render' => function ($node) {
+        'render' => function ($node, array $params) {
+            // The prefix of the layout keeps the ids apart if layouts are cached separately. Only
+            // characters that are safe in an id and in a style block are kept.
+            $node->layout_prefix = empty($params['prefix']) ? '' : preg_replace('/[^\w-]/', '', "{$params['prefix']}-");
+
             /**
              * @var Metadata $metadata
              */
             $metadata = app(Metadata::class);
 
-            $metadata->set('script:builder-lottie', ['src' => Path::get('./app/lottie.min.js'), 'defer' => true]);
-            $metadata->set('script:builder-hd-lottie', ['src' => Path::get('./js/hd-lottie.js'), 'defer' => true]);
+            $lottie = Path::get('./app/lottie.min.js');
+            $script = Path::get('./js/hd-lottie.js');
+
+            $metadata->set('script:builder-hd-lottie-player', ['src' => $lottie, 'defer' => true, 'version' => (string) filemtime($lottie)]);
+            $metadata->set('script:builder-hd-lottie', ['src' => $script, 'defer' => true, 'version' => (string) filemtime($script)]);
 
             // Don't render element if content fields are empty
             return $node->props['path'] != '';
@@ -50,7 +60,7 @@ return [
     'fields' => [
         'path' => [
             'label' => 'Animation JSON',
-            'description' => 'Select the source file for the Lottie animation or enter a URL.',
+            'description' => 'Select the source file for the Lottie animation or enter a URL. Only use files from trusted sources, also for URLs and dynamic content, since expressions in Lottie animations run as JavaScript in the visitor\'s browser.',
             'type' => 'link',
             'source' => true,
         ],

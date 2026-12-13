@@ -1,6 +1,8 @@
 <!-- Herzog Dupont Copyright (C) 2019-2026 Thomas Weidlich GNU GPL v3 -->
 <svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-	<rect fill="none" stroke="#444" width="6" height="6" x="2.5" y="2.5" />
-	<rect fill="none" stroke="#444" width="6" height="6" x="11.5" y="11.5" />
-	<path fill="none" stroke="#444" d="m 10,2 v 16 0" />
+	<rect width="5" height="5" fill="none" stroke="#444" x="1.5" y="2.5" />
+	<rect width="5" height="5" fill="none" stroke="#444" x="12.5" y="11.5" />
+	<line fill="none" stroke="#444" x1="9.5" y1="1" x2="9.5" y2="19" />
+	<circle fill="#444" cx="9.5" cy="5" r="1.5" />
+	<circle fill="#444" cx="9.5" cy="14" r="1.5" />
 </svg>

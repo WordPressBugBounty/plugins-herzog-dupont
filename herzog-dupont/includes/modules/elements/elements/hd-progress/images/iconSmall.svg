@@ -1,5 +1,5 @@
 <!-- Herzog Dupont Copyright (C) 2018-2026 Thomas Weidlich GNU GPL v3 -->
 <svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-	<rect x="0.5" y="8" fill="#444" stroke="#444" width="9" height="5"></rect>
-	<rect x="7.5" y="8" fill="none" stroke="#444" width="7" height="5"></rect>
+	<rect width="10" height="6" fill="#444" stroke="#444" x="1.5" y="7.5" />
+	<rect width="7" height="6" fill="none" stroke="#444" x="11.5" y="7.5" />
 </svg>

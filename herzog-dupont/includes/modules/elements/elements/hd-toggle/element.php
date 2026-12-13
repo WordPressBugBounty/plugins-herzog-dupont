@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     'name' => 'hd-toggle',
     'title' => 'HD Toggle',
@@ -24,6 +27,7 @@ return [
         'hidden' => true,
         'target' => 'false',
         'cls' => '',
+        'toggle_animation' => 'false',
         'toggle_animation_advanced' => 'false',
         'toggle_animation_use_advanced' => false,
         'duration' => 200,
@@ -37,7 +41,11 @@ return [
         'content' => __DIR__ . '/templates/content.php',
     ],
     'transforms' => [
-        'render' => function ($node) {
+        'render' => function ($node, array $params) {
+            // The prefix of the layout keeps the ids apart if layouts are cached separately. Only
+            // characters that are safe in an id and in a style block are kept.
+            $node->layout_prefix = empty($params['prefix']) ? '' : preg_replace('/[^\w-]/', '', "{$params['prefix']}-");
+
             // Don't render element if content fields are empty
             return ($node->props['btn_label'] != '' ||
                     $node->props['icon']) &&

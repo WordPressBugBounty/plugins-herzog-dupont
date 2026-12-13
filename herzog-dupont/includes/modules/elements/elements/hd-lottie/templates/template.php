@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 $el = $this->el('div', [
 
     'class' => [
@@ -18,7 +21,7 @@ $lottie = $this->el('div', [
         'el-lottie'
     ],
 
-    'data-name' => $props['animation-name'] ?? uniqid('hd-'),
+    'data-name' => $props['animation-name'] ?? "hd-lottie-{$layout_prefix}{$this->uid()}",
     'data-animation-path' => Url::to((string) $props['path']),
     'data-renderer' => $props['renderer'],
     'data-preserve-aspect-ratio-alignment-value' => $props['preserve-aspect-ratio-alignment-value'],

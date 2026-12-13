@@ -2,6 +2,9 @@
 
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2019-2026 Thomas Weidlich GNU GPL v3 */
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 // Timeline icon
 if ($props['timeline_icon']) {
 

@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     'name' => 'hd-flipcard',
     'title' => 'HD Flipcard',
@@ -77,8 +80,11 @@ return [
              */
             $metadata = app(Metadata::class);
 
-            $metadata->set('style:builder-hd-flipcard', ['href' => Path::get('./css/hd-flipcard.css')]);
-            $metadata->set('script:builder-hd-flipcard', ['src' => Path::get('./js/hd-flipcard.js'), 'defer' => true]);
+            $style = Path::get('./css/hd-flipcard.css');
+            $script = Path::get('./js/hd-flipcard.js');
+
+            $metadata->set('style:builder-hd-flipcard', ['href' => $style, 'version' => (string) filemtime($style)]);
+            $metadata->set('script:builder-hd-flipcard', ['src' => $script, 'defer' => true, 'version' => (string) filemtime($script)]);
 
             // Don't render element if content fields are empty
             return (

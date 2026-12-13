@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     'name' => 'hd-image-comparison',
     'title' => 'HD Image Comparison',
@@ -36,14 +39,21 @@ return [
         'content' => __DIR__ . '/templates/content.php',
     ],
     'transforms' => [
-        'render' => function ($node) {
+        'render' => function ($node, array $params) {
+            // The prefix of the layout keeps the ids apart if layouts are cached separately. Only
+            // characters that are safe in an id and in a style block are kept.
+            $node->layout_prefix = empty($params['prefix']) ? '' : preg_replace('/[^\w-]/', '', "{$params['prefix']}-");
+
             /**
              * @var Metadata $metadata
              */
             $metadata = app(Metadata::class);
 
-            $metadata->set('style:builder-hd-image-comparison', ['href' => Path::get('./css/hd-image-comparison.css')]);
-            $metadata->set('script:builder-hd-image-comparison', ['src' => Path::get('./js/hd-image-comparison.js'), 'defer' => true]);
+            $style = Path::get('./css/hd-image-comparison.css');
+            $script = Path::get('./js/hd-image-comparison.js');
+
+            $metadata->set('style:builder-hd-image-comparison', ['href' => $style, 'version' => (string) filemtime($style)]);
+            $metadata->set('script:builder-hd-image-comparison', ['src' => $script, 'defer' => true, 'version' => (string) filemtime($script)]);
 
             // Don't render element if content fields are empty
             return $node->props['image_before'] ||

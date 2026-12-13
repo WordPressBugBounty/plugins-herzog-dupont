@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     '3.0.0-beta.1' => function ($node) {
         Arr::updateKeys($node->props, ['text_size' => 'text_style']);

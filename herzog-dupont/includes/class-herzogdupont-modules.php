@@ -31,9 +31,36 @@ class Herzogdupont_Modules {
             return;
         }
 
+        // The activation hook does not run on plugin updates, so check the YOOtheme Pro version
+        // here as well. The parent theme is the one running YOOtheme Pro, also with a child theme.
+        $yoothemeVersion = (string) wp_get_theme( get_template() )->get( 'Version' );
+
+        if ( !version_compare( $yoothemeVersion, HERZOGDUPONT_MINIMUM_YOOTHEME_VERSION, '>=' ) ) {
+            add_action( 'admin_notices', [ $this, 'yootheme_version_notice' ] );
+            return;
+        }
+
         // Load all modules
         $app = Application::getInstance();
         $app->load(__DIR__ . '/modules/*/bootstrap.php');
+
+    }
+
+    // Tell administrators that the elements are not loaded because YOOtheme Pro is too old.
+    public function yootheme_version_notice(): void {
+
+        if ( !current_user_can( 'activate_plugins' ) ) {
+            return;
+        }
+
+        printf(
+            '<div class="notice notice-error"><p>%s</p></div>',
+            esc_html( sprintf(
+                /* translators: %s: minimum YOOtheme Pro version */
+                __( 'Herzog Dupont for YOOtheme Pro needs YOOtheme Pro %s or later. Its elements are not loaded until YOOtheme Pro is updated.', 'herzog-dupont' ),
+                HERZOGDUPONT_MINIMUM_YOOTHEME_VERSION
+            ) )
+        );
 
     }
 

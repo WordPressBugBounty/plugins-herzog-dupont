@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     '2.4.15' => function ($node) {
         if (Arr::get($node->props, 'btn_size') === 'uk-button-small') {

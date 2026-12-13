@@ -1,14 +1,14 @@
 === Herzog Dupont for YOOtheme Pro ===
 Contributors: forrestkirby
 Tags: YOOtheme, YOOtheme Pro, Page Builder
-Requires at least: 5.4
-Tested up to: 7.1
+Requires at least: 6.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GNU General Public License version 3
 License URI: https://gnu.org/licenses/gpl-3.0
 
-Herzog Dupont for YOOtheme Pro is an extension for the [YOOtheme Pro page builder](https://yootheme.com/page-builder) which adds more elements to the element library.
+Herzog Dupont for YOOtheme Pro is an extension for the YOOtheme Pro page builder which adds more elements to the element library.
 
 == Description ==
 This plugin adds more elements to the element library of the YOOtheme Pro page builder.
@@ -21,8 +21,7 @@ This plugin adds more elements to the element library of the YOOtheme Pro page b
 - Image Comparison Element: Quickly compare two images with a draggable slider showing a before-after effect. Choose from many image and slider icon options.
 - Slideshow Grid Element: Display multiple Slideshows within one grid. Every grid item will contain its own Slideshow including navigations, animations and other features.
 - Lottie Element: Display eye-catching and engaging Lottie animations. Choose from a variety of triggers.
-
-**Security note for the Lottie element:** Lottie animations can contain expressions, which the Lottie player runs as JavaScript in the visitor's browser. Only use animation files from sources you trust. This applies in particular to files loaded from a remote URL and to dynamically mapped sources.
+- Reading Progress Element: Display a bar that shows how far an article has been read, below the header or at the bottom of the viewport. Optionally show the estimated reading time and the word count.
 
 == Installation ==
 1. Make sure the latest version of YOOtheme Pro is installed.
@@ -43,6 +42,28 @@ This plugin adds more elements to the element library of the YOOtheme Pro page b
 10. Lottie Element
 
 == Changelog ==
+
+= 1.12.0 =
+
+- added modal element
+- added reading progress element
+- raised minimum WordPress version to 6.1 (WordPress)
+- adjusted plugin to meet WordPress plugin guidelines (WordPress)
+- versioned element scripts and styles to reload them after plugin updates
+- updated icons of all elements
+- renamed classes `counter-container`, `counter-meter` and `counter-value` to `hd-counter`, `hd-counter-meter` and `hd-counter-value` in counter element
+- limited scroll trigger updates to one per frame in lottie element
+- refactored element config to use PHP instead of JSON file in slideshow grid and timeline elements
+- fixed global functions in counter, flipcard, image comparison and lottie elements
+- fixed window listeners not removed when the element is replaced in image comparison and lottie elements
+- fixed percentage of 0 drawn as full circle or not rendered in counter element
+- fixed handle margin if icon width is empty or not a number in image comparison element
+- fixed canvas animation resizing all animations on the page in lottie element
+- fixed element not rendered if a number field is set to 0 in progress element
+- fixed empty margin fields and missing default margin in slideshow grid and timeline elements
+- fixed invalid animation option if no animation is selected in toggle element
+- fixed untranslated labels in counter element and settings
+- fixed missing or outdated YOOtheme Pro not detected on activation and plugin update (WordPress)
 
 = 1.11.0 =
 

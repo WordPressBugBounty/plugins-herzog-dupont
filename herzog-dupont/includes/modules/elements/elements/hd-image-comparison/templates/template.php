@@ -2,7 +2,10 @@
 
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2020-2026 Thomas Weidlich GNU GPL v3 */
 
-$uniqid = uniqid('hd-');
+// No direct access to this file
+defined('ABSPATH') or die();
+
+$uniqid = "hd-image-comparison-{$layout_prefix}{$this->uid()}";
 
 // The icon width is printed into a style block, so only a number may get there.
 $icon_width = is_numeric($props['icon_width']) ? (float) $props['icon_width'] : null;

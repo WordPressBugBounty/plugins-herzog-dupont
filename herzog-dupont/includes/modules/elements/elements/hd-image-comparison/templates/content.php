@@ -2,6 +2,9 @@
 
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2020-2026 Thomas Weidlich GNU GPL v3 */
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 if ($props['image_before']) : ?>
 <figure>
 	<img src="<?php echo $props['image_before'] ?>" alt="<?php echo $props['image_before_alt'] ?>">

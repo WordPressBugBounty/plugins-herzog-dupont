@@ -2,6 +2,9 @@
 
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2018-2026 Thomas Weidlich GNU GPL v3 */
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 // The colours are printed into a style block. Only characters that a CSS colour needs are
 // kept, so a value cannot end the declaration or the block.
 foreach (['progress_value_color', 'progress_background_color'] as $key) {
@@ -11,7 +14,7 @@ foreach (['progress_value_color', 'progress_background_color'] as $key) {
 $uniqid = false;
 
 if ($props['progress_value_color'] || $props['progress_background_color'])
-    $uniqid = uniqid('hd-progress-');
+    $uniqid = "hd-progress-{$layout_prefix}{$this->uid()}";
 
 $el = $this->el('div', [
 

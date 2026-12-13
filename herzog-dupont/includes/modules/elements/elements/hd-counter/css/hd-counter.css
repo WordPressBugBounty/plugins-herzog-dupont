@@ -1,9 +1,9 @@
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2019-2026 Thomas Weidlich GNU GPL v3 */
 
-.el-circle {
+.hd-counter-circle {
 	transform: rotate(-90deg);
 }
 
-.counter-value {
+.hd-counter-value {
 	stroke-linecap: round;
 }

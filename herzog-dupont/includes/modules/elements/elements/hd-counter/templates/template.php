@@ -2,18 +2,25 @@
 
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2019-2026 Thomas Weidlich GNU GPL v3 */
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 // A number field can hold a number, a numeric string or, once it is cleared, an empty
 // value, and PHP 8 throws a TypeError for arithmetic on an empty string. The circle
 // falls back to the defaults of the element instead.
 $props['circle_radius'] = is_numeric($props['circle_radius']) && $props['circle_radius'] > 0 ? (float) $props['circle_radius'] : 90.0;
 $props['circle_stroke_width'] = is_numeric($props['circle_stroke_width']) && $props['circle_stroke_width'] >= 0 ? (float) $props['circle_stroke_width'] : 9.0;
 
+// The percentage keeps its decimals, so that the CSS animation and the script end at the
+// same point. An empty percentage leaves the circle empty.
+$props['percentage'] = is_numeric($props['percentage']) ? (float) $props['percentage'] : 0.0;
+
 $cx = $cy = $props['circle_radius'] * 1.1;
 $circleWidth = $circleHeight = $cx * 2;
 $viewBox = '0 0 ' . $circleWidth . ' ' . $circleWidth;
-$uniqid = uniqid('counter-');
+$uniqid = "hd-counter-{$layout_prefix}{$this->uid()}";
 $dashOffsetStart = 2 * M_PI * $props['circle_radius'];
-$dashOffsetEnd = 2 * M_PI * $props['circle_radius'] * (1 - intval($props['percentage']) / 100);
+$dashOffsetEnd = 2 * M_PI * $props['circle_radius'] * (1 - $props['percentage'] / 100);
 
 // The duration accepts dynamic content and is printed into a style block, so only a
 // number may get there.
@@ -22,7 +29,7 @@ $duration = (float) $props['duration'];
 $el = $this->el('div', [
 
     'class' => [
-        'counter-container',
+        'hd-counter',
     ],
 
     'data-number' => [
@@ -33,9 +40,8 @@ $el = $this->el('div', [
         '{separator_locale}',
     ],
 
-    'data-percentage' => [
-        '{percentage}',
-    ],
+    // Passed as it is. An expression such as '{percentage}' is dropped when its value is 0.
+    'data-percentage' => $props['percentage'],
 
     'data-radius' => [
         '{circle_radius}',
@@ -55,6 +61,7 @@ $svg = $this->el('svg', [
 
     'class' => [
         'el-circle',
+        'hd-counter-circle',
     ],
 
     'width' => [
@@ -145,7 +152,7 @@ if ($props['unit']) {
 <?php echo $el($props, $attrs) ?>
 
     <style>
-    #<?php echo $uniqid ?> .counter-value {
+    #<?php echo $uniqid ?> .hd-counter-value {
         animation: <?php echo $uniqid ?> <?php echo $duration ?>ms;
     }
 
@@ -165,8 +172,8 @@ if ($props['unit']) {
         <div class="uk-inline">
 
             <?php echo $svg($props) ?>
-                <circle class="counter-meter" cx="<?php echo $cx ?>" cy="<?php echo $cy ?>" r="<?php echo (float) $props['circle_radius'] ?>" stroke-width="<?php echo (float) $props['circle_stroke_width'] ?>" fill="none" />
-                <circle class="counter-value" cx="<?php echo $cx ?>" cy="<?php echo $cy ?>" r="<?php echo (float) $props['circle_radius'] ?>" stroke="<?php echo $this->e($props['circle_color']) ?>" stroke-width="<?php echo (float) $props['circle_stroke_width'] ?>" fill="none" />
+                <circle class="hd-counter-meter" cx="<?php echo $cx ?>" cy="<?php echo $cy ?>" r="<?php echo (float) $props['circle_radius'] ?>" stroke-width="<?php echo (float) $props['circle_stroke_width'] ?>" fill="none" />
+                <circle class="hd-counter-value" cx="<?php echo $cx ?>" cy="<?php echo $cy ?>" r="<?php echo (float) $props['circle_radius'] ?>" stroke="<?php echo $this->e($props['circle_color']) ?>" stroke-width="<?php echo (float) $props['circle_stroke_width'] ?>" fill="none" />
             </svg>
 
             <div class="uk-position-center uk-overlay">

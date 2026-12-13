@@ -11,10 +11,12 @@ class Herzogdupont_Activator {
     // Check whether YOOtheme Pro is installed.
     public static function activate() {
 
-        $minimumYOOthemeVersion = '5.0.0-beta.1';
+        $minimumYOOthemeVersion = HERZOGDUPONT_MINIMUM_YOOTHEME_VERSION;
         $themeData = wp_get_theme('yootheme');
 
-        if( !$themeData || !version_compare( $themeData->Version, $minimumYOOthemeVersion, '>=' ) ) {
+        // wp_get_theme() always returns a theme object, so ask it whether the theme exists. Its
+        // version is false if the theme has none.
+        if( !$themeData->exists() || !version_compare( (string) $themeData->get( 'Version' ), $minimumYOOthemeVersion, '>=' ) ) {
             // Dying here is enough: WordPress marks a plugin as active only after its
             // activation hook has returned.
             wp_die( esc_html( sprintf(

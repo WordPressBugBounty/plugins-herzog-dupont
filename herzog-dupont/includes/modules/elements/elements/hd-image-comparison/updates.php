@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     '3.0.0' => function ($node) {
         if (!isset($node->props['show_image_labels'])) {

@@ -1,34 +1,34 @@
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2019-2026 Thomas Weidlich GNU GPL v3 */
 
-function setBackSize() {
+UIkit.util.ready(() => {
 
-	let flipcards = document.querySelectorAll('.hd-flipcard'),
-		i = flipcards.length;
+	function setBackSize() {
 
-	while (i--) {
+		let flipcards = document.querySelectorAll('.hd-flipcard'),
+			i = flipcards.length;
 
-		let flipcard = flipcards[i],
-			front = flipcard.querySelector('.el-card'),
-			back = flipcard.querySelector('.el-card-back');
+		while (i--) {
 
-		front.style.removeProperty('min-height');
-		back.style.removeProperty('height');
+			let flipcard = flipcards[i],
+				front = flipcard.querySelector('.el-card'),
+				back = flipcard.querySelector('.el-card-back');
+
+			front.style.removeProperty('min-height');
+			back.style.removeProperty('height');
 
 
-		if (front.offsetHeight < back.offsetHeight) {
-			front.style.minHeight = back.offsetHeight + 'px';
-		} else {
-			back.style.height = '100%';
+			if (front.offsetHeight < back.offsetHeight) {
+				front.style.minHeight = back.offsetHeight + 'px';
+			} else {
+				back.style.height = '100%';
+			}
+
 		}
 
 	}
 
-}
-
-window.addEventListener('load', setBackSize);
-window.addEventListener('resize', setBackSize);
-
-UIkit.util.ready(() => {
+	window.addEventListener('load', setBackSize);
+	window.addEventListener('resize', setBackSize);
 
 	UIkit.util.$$('.hd-flipcard').forEach(el => {
 

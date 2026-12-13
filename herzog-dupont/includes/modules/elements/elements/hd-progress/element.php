@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     'name' => 'hd-progress',
     'title' => 'HD Progress',
@@ -28,20 +31,27 @@ return [
         'content' => __DIR__ . '/templates/content.php',
     ],
     'transforms' => [
-        'render' => function ($node) {
+        'render' => function ($node, array $params) {
+            // The prefix of the layout keeps the ids apart if layouts are cached separately. Only
+            // characters that are safe in an id and in a style block are kept.
+            $node->layout_prefix = empty($params['prefix']) ? '' : preg_replace('/[^\w-]/', '', "{$params['prefix']}-");
+
             /**
              * @var Metadata $metadata
              */
             $metadata = app(Metadata::class);
 
-            $metadata->set('script:builder-hd-progress', ['src' => Path::get('./js/hd-progress.js'), 'defer' => true]);
+            $script = Path::get('./js/hd-progress.js');
 
-            // Don't render element if content fields are empty
+            $metadata->set('script:builder-hd-progress', ['src' => $script, 'defer' => true, 'version' => (string) filemtime($script)]);
+
+            // Don't render element if content fields are empty. A number field set to 0 is not
+            // empty, only the max value has to be greater than 0 for a valid progress bar.
             return $node->props['content'] != '' ||
-                ($node->props['max'] &&
-                    $node->props['stop'] &&
-                    $node->props['animation_step'] &&
-                    $node->props['animation_speed']);
+                (is_numeric($node->props['max']) && $node->props['max'] > 0 &&
+                    (string) $node->props['stop'] !== '' &&
+                    (string) $node->props['animation_step'] !== '' &&
+                    (string) $node->props['animation_speed'] !== '');
         },
     ],
     'fields' => [

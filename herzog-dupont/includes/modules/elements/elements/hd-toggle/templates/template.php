@@ -2,6 +2,9 @@
 
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2018-2026 Thomas Weidlich GNU GPL v3 */
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 $el = $this->el('div', [
 
     //
@@ -9,7 +12,7 @@ $el = $this->el('div', [
 ]);
 
 if ($props['content2'] || $props['target'] == 'false' || $props['target'] == '') {
-    $uniqid = uniqid('toggle-');
+    $uniqid = "hd-toggle-{$layout_prefix}{$this->uid()}";
     $props['target'] = '#' . $uniqid;
 } else {
     $uniqid = '';
@@ -21,8 +24,9 @@ $props['cls'] = ( $props['hidden'] && $props['content2'] || $props['cls'] == '' 
 
 if ($props['toggle_animation_use_advanced']) {
     $props['toggle_animation'] = $props['toggle_animation_advanced'];
-} elseif ($props['toggle_animation'] == 'false') {
-    $props['toggle_animation'] = $props['toggle_animation'];
+} elseif (in_array((string) $props['toggle_animation'], ['', 'false'], true)) {
+    // An animation that is not set means no animation, not an empty animation class.
+    $props['toggle_animation'] = 'false';
 } else {
     $props['toggle_animation'] = 'uk-animation-' . $props['toggle_animation'];
 }

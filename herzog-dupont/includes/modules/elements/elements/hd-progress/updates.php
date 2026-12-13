@@ -4,6 +4,9 @@
 
 namespace YOOtheme;
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 return [
     '2.4.12' => function ($node) {
         Arr::updateKeys($node->props, [

@@ -1,0 +1,7 @@
+<!-- Herzog Dupont Copyright (C) 2026 Thomas Weidlich GNU GPL v3 -->
+<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+	<rect x="2.5" y="4.5" fill="none" stroke="#444" width="15" height="11"></rect>
+	<line x1="2.5" y1="8.5" x2="17.5" y2="8.5" fill="none" stroke="#444"></line>
+	<line x1="14" y1="5.75" x2="15.5" y2="7.25" fill="none" stroke="#444"></line>
+	<line x1="15.5" y1="5.75" x2="14" y2="7.25" fill="none" stroke="#444"></line>
+</svg>

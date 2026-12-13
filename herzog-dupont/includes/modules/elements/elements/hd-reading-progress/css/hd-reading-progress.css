@@ -1,0 +1,43 @@
+/* Herzog Dupont for YOOtheme Pro Copyright (C) 2026 Thomas Weidlich GNU GPL v3 */
+
+/* No separator while the reading time is still empty */
+.hd-reading-progress .el-reading-time:empty + .el-separator {
+	display: none;
+}
+
+/* Same level as a sticky navbar, below its dropdowns */
+.hd-reading-progress-bar {
+	position: fixed;
+	left: 0;
+	right: 0;
+	z-index: 980;
+	height: var(--hd-reading-progress-bar-height, 3px);
+	background-color: var(--hd-reading-progress-bar-track-color, transparent);
+	pointer-events: none;
+}
+
+.hd-reading-progress-bar-header {
+	top: var(--hd-reading-progress-top, 0);
+}
+
+.hd-reading-progress-bar-bottom {
+	bottom: var(--hd-reading-progress-bar-offset, 0);
+}
+
+.hd-reading-progress-bar-value {
+	height: 100%;
+	transform: scaleX(0);
+	transform-origin: left;
+}
+
+[dir="rtl"] .hd-reading-progress-bar-value {
+	transform-origin: right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.hd-reading-progress-bar-value {
+		transition: transform 0.1s linear;
+	}
+
+}

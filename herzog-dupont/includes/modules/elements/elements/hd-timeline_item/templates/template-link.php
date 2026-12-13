@@ -2,6 +2,9 @@
 
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2016-2026 YOOtheme GmbH, 2019-2026 Thomas Weidlich GNU GPL v3 */
 
+// No direct access to this file
+defined('ABSPATH') or die();
+
 $link = $props['link'] ? $this->el('a', [
     'href' => $props['link'],
     'aria-label' => $props['link_aria_label'] ?: $element['link_aria_label'],
