@@ -85,8 +85,8 @@ return [
                     $child->tags = [];
 
                     foreach (explode(',', $child->props['tags'] ?? '') as $tag) {
-                        // Strip tags as precaution if tags are mapped dynamically
-                        $tag = strip_tags($tag);
+                        // Strip tags and decode entities if tags are mapped dynamically
+                        $tag = html_entity_decode(strip_tags($tag), ENT_QUOTES, 'UTF-8');
 
                         if ($key = str_replace(' ', '-', trim($tag))) {
                             $child->tags[$key] = trim($tag);
@@ -148,9 +148,10 @@ return [
         ],
         'grid_parallax' => [
             'label' => 'Parallax',
-            'description' => 'The parallax effect moves single grid columns at different speeds while scrolling. Define the vertical parallax offset in pixels.',
+            'description' => 'The parallax animation moves single grid columns at different speeds while scrolling. Define the vertical parallax offset in pixels. Alternatively, move columns with different heights until they justify at the bottom.',
             'type' => 'range',
             'attrs' => [
+                'type' => 'number',
                 'min' => 0,
                 'max' => 600,
                 'step' => 10,
@@ -158,7 +159,7 @@ return [
         ],
         'grid_parallax_justify' => [
             'type' => 'checkbox',
-            'text' => 'Justify parallax',
+            'text' => 'Justify columns at the bottom',
         ],
         'grid_column_gap' => [
             'label' => 'Column Gap',
@@ -195,11 +196,13 @@ return [
             'label' => 'Alignment',
             'type' => 'checkbox',
             'text' => 'Center columns',
+            'enable' => '!grid_masonry && !grid_parallax && !grid_parallax_justify',
         ],
         'grid_row_align' => [
             'description' => 'Center grid columns horizontally and rows vertically.',
             'type' => 'checkbox',
             'text' => 'Center rows',
+            'enable' => '!grid_masonry && !grid_parallax && !grid_parallax_justify',
         ],
         'grid_default' => [
             'label' => 'Phone Portrait',
@@ -336,7 +339,7 @@ return [
         'filter_style_primary' => [
             'type' => 'checkbox',
             'text' => 'Primary navigation',
-            'enable' => 'filter && (filter_position == \'left\' || filter_position == \'right\') && $match(filter_style, \'(^subnav)\')',
+            'enable' => 'filter && $match(filter_position, \'left|right\') && $match(filter_style, \'^subnav\')',
         ],
         'filter_align' => [
             'label' => 'Alignment',
@@ -377,7 +380,7 @@ return [
                 'Medium' => 'medium',
                 'Large' => 'large',
             ],
-            'enable' => 'filter && (filter_position == \'left\' || filter_position == \'right\')',
+            'enable' => 'filter && $match(filter_position, \'left|right\')',
         ],
         'filter_grid_column_gap' => [
             'label' => 'Grid Column Gap',
@@ -390,7 +393,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => 'filter && (filter_position == \'left\' || filter_position == \'right\')',
+            'enable' => 'filter && $match(filter_position, \'left|right\')',
         ],
         'filter_grid_row_gap' => [
             'label' => 'Grid Row Gap',
@@ -403,7 +406,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => 'filter && (filter_position == \'left\' || filter_position == \'right\')',
+            'enable' => 'filter && $match(filter_position, \'left|right\')',
         ],
         'filter_grid_breakpoint' => [
             'label' => 'Grid Breakpoint',
@@ -415,7 +418,7 @@ return [
                 'Large (Desktop)' => 'l',
                 'X-Large (Large Screens)' => 'xl',
             ],
-            'enable' => 'filter && (filter_position == \'left\' || filter_position == \'right\')',
+            'enable' => 'filter && $match(filter_position, \'left|right\')',
         ],
         'panel_style' => [
             'label' => 'Style',
@@ -836,12 +839,14 @@ return [
             'enable' => 'show_content',
         ],
         'image_width' => [
+            'type' => 'number',
             'attrs' => [
                 'placeholder' => 'auto',
             ],
             'enable' => 'show_image',
         ],
         'image_height' => [
+            'type' => 'number',
             'attrs' => [
                 'placeholder' => 'auto',
             ],
@@ -901,7 +906,7 @@ return [
                 'X-Large' => 'xlarge',
                 '2X-Large' => '2xlarge',
             ],
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => 'show_image && $match(image_align, \'left|right\')',
         ],
         'image_grid_column_gap' => [
             'label' => 'Grid Column Gap',
@@ -914,7 +919,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\') && !(panel_image_no_padding && panel_style)',
+            'enable' => 'show_image && $match(image_align, \'left|right\') && !(panel_image_no_padding && panel_style)',
         ],
         'image_grid_row_gap' => [
             'label' => 'Grid Row Gap',
@@ -927,7 +932,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\') && !(panel_image_no_padding && panel_style)',
+            'enable' => 'show_image && $match(image_align, \'left|right\') && !(panel_image_no_padding && panel_style)',
         ],
         'image_grid_breakpoint' => [
             'label' => 'Grid Breakpoint',
@@ -940,14 +945,14 @@ return [
                 'Large (Desktop)' => 'l',
                 'X-Large (Large Screens)' => 'xl',
             ],
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => 'show_image && $match(image_align, \'left|right\')',
         ],
         'image_vertical_align' => [
             'label' => 'Vertical Alignment',
             'description' => 'Vertically center grid items.',
             'type' => 'checkbox',
             'text' => 'Center',
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => 'show_image && $match(image_align, \'left|right\')',
         ],
         'image_margin' => [
             'label' => 'Margin Top',
@@ -975,6 +980,7 @@ return [
             'description' => 'Use an optional minimum height to prevent the slideshow from becoming smaller than its content on small devices.',
             'type' => 'range',
             'attrs' => [
+                'type' => 'number',
                 'min' => 200,
                 'max' => 800,
                 'step' => 50,
@@ -985,6 +991,7 @@ return [
             'description' => 'Set the maximum height.',
             'type' => 'range',
             'attrs' => [
+                'type' => 'number',
                 'min' => 500,
                 'max' => 1600,
                 'step' => 50,
@@ -1017,6 +1024,7 @@ return [
             'description' => 'Set the velocity in pixels per millisecond.',
             'type' => 'range',
             'attrs' => [
+                'type' => 'number',
                 'min' => 0.2,
                 'max' => 3,
                 'step' => 0.1,
@@ -1034,10 +1042,11 @@ return [
             'enable' => 'slideshow_autoplay',
         ],
         'slideshow_autoplay_interval' => [
-            'label' => 'Interval',
+            'label' => 'Autoplay Interval',
             'description' => 'Set the autoplay interval in seconds.',
             'type' => 'range',
             'attrs' => [
+                'type' => 'number',
                 'min' => 5,
                 'max' => 15,
                 'step' => 1,
@@ -1064,10 +1073,11 @@ return [
             ],
         ],
         'slideshow_kenburns_duration' => [
-            'label' => 'Duration',
+            'label' => 'Ken Burns Duration',
             'description' => 'Set the duration for the Ken Burns effect in seconds.',
             'type' => 'range',
             'attrs' => [
+                'type' => 'number',
                 'min' => 10,
                 'max' => 30,
                 'step' => 1,
@@ -1181,11 +1191,10 @@ return [
             ],
             'enable' => 'nav == \'thumbnav\' && show_thumbnail',
         ],
-        'thumbnav_nowrap' => [
-            'label' => 'Thumbnav Wrap',
-            'description' => 'Define whether thumbnails wrap into multiple lines if the container is too small.',
+        'thumbnav_shrink' => [
+            'description' => 'Shrink thumbnails if the container is too small.',
             'type' => 'checkbox',
-            'text' => 'Don\'t wrap into multiple lines',
+            'text' => 'Shrink thumbnails',
             'enable' => 'nav == \'thumbnav\' && show_thumbnail',
         ],
         'thumbnav_svg_inline' => [
@@ -1287,7 +1296,7 @@ return [
             'enable' => 'slidenav == \'outside\'',
         ],
         'link_target' => [
-            'label' => 'Target',
+            'label' => 'Attributes',
             'type' => 'checkbox',
             'text' => 'Open in a new window',
             'enable' => 'show_link',
@@ -1327,12 +1336,12 @@ return [
                 'Default' => '',
                 'Large' => 'large',
             ],
-            'enable' => 'show_link && link_style && link_style != \'link-muted\' && link_style != \'link-text\'',
+            'enable' => 'show_link && link_style && !$match(link_style, \'link-(muted|text)\')',
         ],
         'link_fullwidth' => [
             'type' => 'checkbox',
             'text' => 'Full width button',
-            'enable' => 'show_link && link_style && link_style != \'link-muted\' && link_style != \'link-text\'',
+            'enable' => 'show_link && link_style && !$match(link_style, \'link-(muted|text)\')',
         ],
         'link_margin' => [
             'label' => 'Margin Top',
@@ -1378,7 +1387,7 @@ return [
         'attributes' => '${builder.attrs}',
         'css' => [
             'label' => 'CSS',
-            'description' => 'Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>, <code>.el-item</code>, <code>.el-title</code>, <code>.el-meta</code>, <code>.el-content</code>, <code>.el-image</code>, <code>.el-link</code>',
+            'description' => 'Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>, <code>.el-item</code>, <code>.el-nav</code>, <code>.el-title</code>, <code>.el-meta</code>, <code>.el-content</code>, <code>.el-image</code>, <code>.el-link</code>',
             'type' => 'editor',
             'editor' => 'code',
             'mode' => 'css',
@@ -1387,6 +1396,8 @@ return [
                 'hints' => [
                     '.el-element',
                     '.el-item',
+                    '.el-nav',
+                    '.el-slidenav',
                     '.el-title',
                     '.el-meta',
                     '.el-content',
@@ -1578,7 +1589,7 @@ return [
                                     'width' => '1-2',
                                     'fields' => ['thumbnav_width', 'thumbnav_height'],
                                 ],
-                                'thumbnav_nowrap',
+                                'thumbnav_shrink',
                                 'thumbnav_svg_inline',
                                 'thumbnav_svg_color',
                             ],

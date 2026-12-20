@@ -12,9 +12,9 @@
  * Plugin Name:       Herzog Dupont for YOOtheme Pro
  * Plugin URI:        https://herzog-dupont.de/yootheme-pro
  * Description:       A plugin for the YOOtheme Pro page builder which adds more elements to the element library.
- * Version:           1.12.0
+ * Version:           1.13.0
  * Requires at least: 6.1
- * Requires PHP:      8.2
+ * Requires PHP:      8.3
  * Author:            Thomas Weidlich
  * Author URI:        https://herzog-dupont.de
  * Text Domain:       herzog-dupont
@@ -27,7 +27,7 @@ if ( !defined( 'WPINC' ) )
 	die;
 
 // Current plugin version.
-define( 'HERZOGDUPONT_VERSION', '1.12.0' );
+define( 'HERZOGDUPONT_VERSION', '1.13.0' );
 
 // Minimum YOOtheme Pro version, checked on activation and on every request.
 define( 'HERZOGDUPONT_MINIMUM_YOOTHEME_VERSION', '5.0.0-beta.1' );

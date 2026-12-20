@@ -5,11 +5,6 @@
 // No direct access to this file
 defined('ABSPATH') or die();
 
-$uniqid = "hd-image-comparison-{$layout_prefix}{$this->uid()}";
-
-// The icon width is printed into a style block, so only a number may get there.
-$icon_width = is_numeric($props['icon_width']) ? (float) $props['icon_width'] : null;
-
 $el = $this->el('div', [
 
     'class' => [
@@ -117,21 +112,8 @@ $decoration = $this->el('div', [
 
 <?php echo $el($props, $attrs) ?>
 
-    <?php if ($icon_width !== null) : ?>
-    <style>
-    #<?php echo $uniqid ?> .hd-image-comparison-range::-webkit-slider-thumb {
-        height: <?php echo $icon_width ?>px;
-        width: <?php echo $icon_width ?>px;
-    }
-    #<?php echo $uniqid ?> .hd-image-comparison-range::-moz-range-thumb {
-        height: <?php echo $icon_width ?>px;
-        width: <?php echo $icon_width ?>px;
-    }
-    </style>
-    <?php endif ?>
-
     <?php if ($props['image_before'] && $props['image_after']) : ?>
-    <div id ="<?php echo $uniqid ?>" class="hd-image-comparison">
+    <div class="hd-image-comparison">
         <?php if ($props['image_box_decoration']) : ?>
         <?php echo $decoration($props) ?>
         <?php endif ?>

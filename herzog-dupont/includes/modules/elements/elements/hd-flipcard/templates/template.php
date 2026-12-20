@@ -11,30 +11,11 @@ if ($props['icon'] && !$props['image']) { $props['panel_image_no_padding'] = '';
 if ($props['panel_style'] || !$props['image']) { $props['image_box_decoration'] = ''; }
 
 // Image
-$props['image'] = $this->render("{$__dir}/template-image", compact('props'));
+$props['image'] = $this->render("{$__dir}/template-media", compact('props'));
 
 // New logic shortcuts
 $props['has_panel_image_no_padding'] = $props['image'] && (!$props['panel_style'] || $props['panel_image_no_padding']) && $props['image_align'] != 'between';
 $props['has_no_padding'] = !$props['panel_style'] && (!$props['image'] || ($props['image'] && $props['image_align'] == 'between'));
-
-// Decoration
-if ($props['image_box_decoration']) {
-
-    $decoration = $this->el('div', [
-
-        'class' => [
-            'uk-box-shadow-bottom {@image_box_decoration: shadow}',
-            'tm-mask-default {@image_box_decoration: mask}',
-            'tm-box-decoration-{image_box_decoration: default|primary|secondary}',
-            'tm-box-decoration-inverse {@image_box_decoration_inverse} {@image_box_decoration: default|primary|secondary}',
-            'uk-inline {@!image_box_decoration: |shadow}',
-            'uk-margin[-{image_margin}]-top {@!image_margin: remove}' => $props['image_align'] == 'between' || ($props['image_align'] == 'bottom' && !($props['panel_style'] && $props['panel_image_no_padding'])),
-        ],
-
-    ]);
-
-    $props['image'] = $decoration($props, $props['image']);
-}
 
 // Panel/Card/Tile
 $front = $this->el('div', [
@@ -46,7 +27,7 @@ $front = $this->el('div', [
         'uk-padding[-{!panel_padding: default}] {@panel_style: |tile-.*} {@panel_padding} {@!has_panel_image_no_padding} {@!has_no_padding}',
         'uk-card-body {@panel_style: card-.*} {@panel_padding} {@!has_panel_image_no_padding} {@!has_no_padding}',
         'uk-margin-remove-first-child' => !in_array($props['image_align'], ['left', 'right']) || !($props['panel_padding'] && $props['has_panel_image_no_padding']),
-        'uk-flex {@panel_style} {@has_panel_image_no_padding} {@image_align: left|right}', // Let images cover the card/tile height if they have different heights
+        'uk-flex uk-flex-column {@panel_style} {@has_panel_image_no_padding} {@image_align: left|right}', // Let images cover the card/tile height if they have different heights
     ],
 ]);
 
@@ -56,7 +37,7 @@ $grid = $this->el('div', [
     'class' => [
         'uk-child-width-expand',
         $props['panel_style'] && $props['has_panel_image_no_padding']
-            ? 'uk-grid-collapse uk-grid-match'
+            ? 'uk-flex-1 uk-grid-collapse uk-grid-match'
             : ($props['image_grid_column_gap'] == $props['image_grid_row_gap']
                 ? 'uk-grid-{image_grid_column_gap}'
                 : '[uk-grid-column-{image_grid_column_gap}] [uk-grid-row-{image_grid_row_gap}]'),
@@ -118,53 +99,17 @@ if ($props['panel_style'] && $props['has_panel_image_no_padding']) {
 // Resets
 if ($props['icon_back'] && !$props['image_back']) { $props['panel_back_image_no_padding'] = ''; }
 if ($props['panel_back_style'] || !$props['image_back']) { $props['image_back_box_decoration'] = ''; }
-if (!$props['image_back']) { $props['image_back_transition'] = ''; }
 if ($props['panel_back_link']) {
     $props['title_back_link'] = '';
     $props['image_back_link'] = '';
 }
 
 // Image
-$props['image_back'] = $this->render("{$__dir}/template-image_back", compact('props'));
+$props['image_back'] = $this->render("{$__dir}/template-media_back", compact('props'));
 
 // New logic shortcuts
 $props['has_panel_back_image_no_padding'] = $props['image_back'] && (!$props['panel_back_style'] || $props['panel_back_image_no_padding']) && $props['image_back_align'] != 'between';
 $props['has_no_back_padding'] = !$props['panel_back_style'] && (!$props['image_back'] || ($props['image_back'] && $props['image_back_align'] == 'between'));
-
-// Transition
-if ($props['image_back_transition']) {
-
-    $transition_toggle = $this->el('div', [
-        'class' => [
-            'uk-inline-clip [uk-transition-toggle {@image_back_link}]',
-            'uk-border-{image_back_border}' => !$props['panel_back_style'] || ($props['panel_back_style'] && (!$props['panel_back_image_no_padding'] || $props['image_back_align'] == 'between')),
-            'uk-box-shadow-{image_back_box_shadow} {@!panel_back_style}',
-            'uk-box-shadow-hover-{image_back_hover_box_shadow} {@!panel_back_style} {@link_back}' => $props['image_back_link'] || $props['panel_back_link'],
-            'uk-margin[-{image_back_margin}]-top {@!image_back_margin: remove} {@!image_back_box_decoration}' => $props['image_back_align'] == 'between' || ($props['image_back_align'] == 'bottom' && !($props['panel_back_style'] && $props['panel_back_image_no_padding'])),
-        ],
-    ]);
-    $props['image_back'] = $transition_toggle($props, $props['image_back']);
-
-}
-
-// Decoration
-if ($props['image_back_box_decoration']) {
-
-    $decoration_back = $this->el('div', [
-
-        'class' => [
-            'uk-box-shadow-bottom {@image_back_box_decoration: shadow}',
-            'tm-mask-default {@image_back_box_decoration: mask}',
-            'tm-box-decoration-{image_back_box_decoration: default|primary|secondary}',
-            'tm-box-decoration-inverse {@image_back_box_decoration_inverse} {@image_back_box_decoration: default|primary|secondary}',
-            'uk-inline {@!image_back_box_decoration: |shadow}',
-            'uk-margin[-{image_back_margin}]-top {@!image_back_margin: remove}' => $props['image_back_align'] == 'between' || ($props['image_back_align'] == 'bottom' && !($props['panel_back_style'] && $props['panel_back_image_no_padding'])),
-        ],
-
-    ]);
-
-    $props['image_back'] = $decoration_back($props, $props['image_back']);
-}
 
 // Panel/Card/Tile
 $back = $this->el($props['link_back'] && $props['panel_back_link'] ? 'a' : 'div', [
@@ -178,7 +123,7 @@ $back = $this->el($props['link_back'] && $props['panel_back_link'] ? 'a' : 'div'
         'uk-padding[-{!panel_back_padding: default}] {@panel_back_style: |tile-.*} {@panel_back_padding} {@!has_panel_back_image_no_padding} {@!has_no_back_padding}',
         'uk-card-body {@panel_back_style: card-.*} {@panel_back_padding} {@!has_panel_back_image_no_padding} {@!has_no_back_padding}',
         'uk-margin-remove-first-child' => !in_array($props['image_back_align'], ['left', 'right']) || !($props['panel_back_padding'] && $props['has_panel_back_image_no_padding']),
-        'uk-flex {@panel_back_style} {@has_panel_back_image_no_padding} {@image_back_align: left|right}', // Let images cover the card/tile height if they have different heights
+        'uk-flex uk-flex-column {@panel_back_style} {@has_panel_back_image_no_padding} {@image_back_align: left|right}', // Let images cover the card/tile height if they have different heights
         'uk-transition-toggle {@image_back} {@image_back_transition} {@panel_back_link}',
     ],
 ]);
@@ -189,7 +134,7 @@ $grid_back = $this->el('div', [
     'class' => [
         'uk-child-width-expand',
         $props['panel_back_style'] && $props['has_panel_back_image_no_padding']
-            ? 'uk-grid-collapse uk-grid-match'
+            ? 'uk-flex-1 uk-grid-collapse uk-grid-match'
             : ($props['image_back_grid_column_gap'] == $props['image_back_grid_row_gap']
                 ? 'uk-grid-{image_back_grid_column_gap}'
                 : '[uk-grid-column-{image_back_grid_column_gap}] [uk-grid-row-{image_back_grid_row_gap}]'),
@@ -237,7 +182,7 @@ if ($props['panel_back_style'] && $props['has_panel_back_image_no_padding']) {
 
         'class' => [
             'uk-card-media-{image_back_align} {@panel_back_style: card-.*}',
-        	'uk-cover-container{@image_back_align: left|right}',
+            'uk-cover-container{@image_back_align: left|right}',
         ],
 
         'uk-toggle' => [

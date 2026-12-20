@@ -92,6 +92,18 @@ return [
             'type' => 'checkbox',
             'text' => 'Show the reading time',
         ],
+        'reading_time_icon' => [
+            'label' => 'Reading Time Icon',
+            'description' =>
+                'Show an icon before the reading time. With the book, the reading time texts can be shorter, for example <code>%s minutes</code>.',
+            'type' => 'select',
+            'options' => [
+                'None' => '',
+                'Clock' => 'clock',
+                'Book' => 'book',
+            ],
+            'show' => 'show_reading_time',
+        ],
         'reading_time_mode' => [
             'label' => 'Reading Time Mode',
             'description' =>
@@ -137,6 +149,13 @@ return [
                 'Enter the text for a reading time of several minutes. <code>%s</code> is replaced by the reading time.',
             'source' => true,
             'show' => 'show_reading_time',
+        ],
+        'reading_time_icon_aria_label' => [
+            'label' => 'Icon ARIA Label',
+            'description' =>
+                'Enter a descriptive text label to make the icon accessible if the reading time texts don\'t mention reading, for example <code>Reading time</code>.',
+            'source' => true,
+            'show' => 'show_reading_time && reading_time_icon',
         ],
         'show_word_count' => [
             'label' => 'Word Count',
@@ -264,13 +283,13 @@ return [
         'css' => [
             'label' => 'CSS',
             'description' =>
-                'Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>, <code>.el-reading-time</code>, <code>.el-word-count</code>',
+                'Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>, <code>.el-icon</code>, <code>.el-reading-time</code>, <code>.el-word-count</code>',
             'type' => 'editor',
             'editor' => 'code',
             'mode' => 'css',
             'attrs' => [
                 'debounce' => 500,
-                'hints' => ['.el-element', '.el-reading-time', '.el-word-count'],
+                'hints' => ['.el-element', '.el-icon', '.el-reading-time', '.el-word-count'],
             ],
             'source' => true,
         ],
@@ -287,11 +306,13 @@ return [
                         'article_selector',
                         'show_bar',
                         'show_reading_time',
+                        'reading_time_icon',
                         'reading_time_mode',
                         'reading_time',
                         'reading_velocity',
                         'reading_time_singular',
                         'reading_time_plural',
+                        'reading_time_icon_aria_label',
                         'show_word_count',
                         'word_count_singular',
                         'word_count_plural',

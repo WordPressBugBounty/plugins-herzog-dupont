@@ -19,6 +19,8 @@ UIkit.util.ready(() => {
 			this.range.value = this.slider.dataset.start ? this.slider.dataset.start : 50;
 			this.range.style.marginLeft = `${-this.iconWidth}px`;
 			this.range.style.width = `calc(100% + ${this.iconWidth * 2}px)`;
+			// the thumb is a pseudo-element, so it gets its size from a custom property
+			this.range.style.setProperty('--hd-image-comparison-icon-width', `${this.iconWidth}px`);
 			this.range.classList.add('hd-image-comparison-range');
 		}
 

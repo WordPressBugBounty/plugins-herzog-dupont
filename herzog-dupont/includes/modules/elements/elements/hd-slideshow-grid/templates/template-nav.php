@@ -22,7 +22,7 @@ $nav = $this->el('ul', [
 
 $nav_horizontal = [
     'uk-subnav {@filter_style: subnav.*}',
-    'uk-{filter_style}  {@filter_style: subnav-.*}',
+    'uk-{filter_style} {@filter_style: subnav-.*}',
     'uk-flex-{filter_align: right|center}',
     'uk-child-width-expand {@filter_align: justify}',
 ];
@@ -33,7 +33,10 @@ $nav_vertical = [
 ];
 
 $nav_attrs = $props['filter_position'] === 'top'
-    ? ['class' => $nav_horizontal]
+    ? [
+        'class' => $nav_horizontal,
+        'uk-margin' => str_starts_with($props['filter_style'] ?? '', 'subnav'),
+    ]
     : [
         'class' => $nav_vertical,
         'uk-toggle' => [
@@ -48,14 +51,16 @@ $nav_attrs = $props['filter_position'] === 'top'
 <?php echo $nav($props, $nav_attrs) ?>
 
     <?php if ($props['filter_all']) : ?>
-    <li class="uk-active" uk-filter-control><a href="#"><?php echo $this->trans($props['filter_all_label'] ?: 'All') ?></a></li>
+    <li class="uk-active" uk-filter-control><a href><?php echo $this->trans($props['filter_all_label'] ?: 'All') ?></a></li>
     <?php endif ?>
 
     <?php foreach ($tags as $tag => $name) : ?>
-    <?php $selector = htmlspecialchars("[data-tag~='" . str_replace("'", "\'", $tag) . "']", ENT_QUOTES, null, false) ?>
-    <li <?php echo $tag === key($tags) && !$props['filter_all'] ? 'class="uk-active" ' : '' ?>uk-filter-control="<?php echo $selector ?>">
-        <a href="#"><?php echo $name ?></a>
+    <li<?php echo $this->attrs([
+        'class' => ['uk-active' => $tag === array_key_first($tags) && !$props['filter_all']],
+        'uk-filter-control' => json_encode(['filter' => '[data-tag~="' . str_replace('"', '\"', $tag) . '"]']),
+    ]) ?>>
+        <a href><?php echo $this->e($name) ?></a>
     </li>
     <?php endforeach ?>
 
-</ul>
+<?php echo $nav->end() ?>

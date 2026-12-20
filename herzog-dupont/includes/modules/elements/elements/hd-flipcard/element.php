@@ -25,7 +25,6 @@ return [
         'meta_align' => 'below-title',
         'meta_element' => 'div',
         'content_column_breakpoint' => 'm',
-        'icon_width' => 80,
         'image_align' => 'top',
         'image_grid_width' => '1-2',
         'image_grid_breakpoint' => 'm',
@@ -41,7 +40,6 @@ return [
         'meta_back_align' => 'below-title',
         'meta_back_element' => 'div',
         'content_back_column_breakpoint' => 'm',
-        'icon_back_width' => 80,
         'image_back_align' => 'top',
         'image_back_grid_width' => '1-2',
         'image_back_grid_breakpoint' => 'm',
@@ -118,18 +116,18 @@ return [
         ],
         'image' => '${builder.image}',
         'image_width' => [
-            'label' => 'Width',
+            'type' => 'number',
             'attrs' => [
                 'placeholder' => 'auto',
             ],
-            'enable' => 'image',
+            'enable' => 'image || icon',
         ],
         'image_height' => [
-            'label' => 'Height',
+            'type' => 'number',
             'attrs' => [
                 'placeholder' => 'auto',
             ],
-            'enable' => 'image',
+            'enable' => 'image || icon',
         ],
         'image_alt' => [
             'label' => 'Image Alt',
@@ -161,20 +159,26 @@ return [
             'type' => 'editor',
             'source' => true,
         ],
-        'image_back' => '${builder.image}',
+        'image_back' => [
+            'label' => 'Image',
+            'type' => 'image',
+            'source' => true,
+            'enable' => '!icon_back',
+            'altRef' => '%name%_alt',
+        ],
         'image_back_width' => [
-            'label' => 'Width',
+            'type' => 'number',
             'attrs' => [
                 'placeholder' => 'auto',
             ],
-            'enable' => 'image_back',
+            'enable' => 'image_back || icon_back',
         ],
         'image_back_height' => [
-            'label' => 'Height',
+            'type' => 'number',
             'attrs' => [
                 'placeholder' => 'auto',
             ],
-            'enable' => 'image_back',
+            'enable' => 'image_back || icon_back',
         ],
         'image_back_alt' => [
             'label' => 'Image Alt',
@@ -182,14 +186,13 @@ return [
             'enable' => 'image_back',
         ],
         'icon_back' => [
-            'label' => 'Icon Back',
+            'label' => 'Icon',
             'description' => 'Instead of using a custom image, you can click on the pencil to pick an icon from the icon library.',
             'type' => 'icon',
             'source' => true,
             'enable' => '!image_back',
         ],
         'link_back' => '${builder.link}',
-        'link_back_target' => '${builder.link_target}',
         'link_back_text' => [
             'label' => 'Link Text',
             'description' => 'Enter the text for the link.',
@@ -621,7 +624,7 @@ return [
         ],
         'image_focal_point' => [
             'label' => 'Focal Point',
-            'description' => 'Set a focal point to adjust the image focus when cropping.',
+            'description' => 'Set a focal point to control cropping.',
             'type' => 'select',
             'options' => [
                 'Top Left' => 'top-left',
@@ -688,23 +691,6 @@ return [
             'text' => 'Inverse style',
             'enable' => 'image && !panel_style && $match(image_box_decoration, \'^(default|primary|secondary)$\')',
         ],
-        'icon_width' => '${builder.icon_width}',
-        'icon_color' => [
-            'label' => 'Icon Color',
-            'description' => 'Set the icon color.',
-            'type' => 'select',
-            'options' => [
-                'None' => '',
-                'Muted' => 'muted',
-                'Emphasis' => 'emphasis',
-                'Primary' => 'primary',
-                'Secondary' => 'secondary',
-                'Success' => 'success',
-                'Warning' => 'warning',
-                'Danger' => 'danger',
-            ],
-            'enable' => 'icon',
-        ],
         'image_align' => [
             'label' => 'Alignment',
             'description' => 'Align the image to the top, left, right or place it between the title and the content.',
@@ -739,7 +725,7 @@ return [
                 'X-Large' => 'xlarge',
                 '2X-Large' => '2xlarge',
             ],
-            'enable' => '(image || icon) && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => '(image || icon) && $match(image_align, \'left|right\')',
         ],
         'image_grid_column_gap' => [
             'label' => 'Grid Column Gap',
@@ -752,7 +738,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => '(image || icon) && (image_align == \'left\' || image_align == \'right\') && !(panel_image_no_padding && panel_style)',
+            'enable' => '(image || icon) && $match(image_align, \'left|right\') && !(panel_image_no_padding && panel_style)',
         ],
         'image_grid_row_gap' => [
             'label' => 'Grid Row Gap',
@@ -765,7 +751,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => '(image || icon) && (image_align == \'left\' || image_align == \'right\') && !(panel_image_no_padding && panel_style)',
+            'enable' => '(image || icon) && $match(image_align, \'left|right\') && !(panel_image_no_padding && panel_style)',
         ],
         'image_grid_breakpoint' => [
             'label' => 'Grid Breakpoint',
@@ -778,14 +764,14 @@ return [
                 'Large (Desktop)' => 'l',
                 'X-Large (Large Screens)' => 'xl',
             ],
-            'enable' => '(image || icon) && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => '(image || icon) && $match(image_align, \'left|right\')',
         ],
         'image_vertical_align' => [
             'label' => 'Vertical Alignment',
             'description' => 'Vertically center grid items.',
             'type' => 'checkbox',
             'text' => 'Center',
-            'enable' => '(image || icon) && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => '(image || icon) && $match(image_align, \'left|right\')',
         ],
         'image_margin' => [
             'label' => 'Margin Top',
@@ -814,7 +800,7 @@ return [
             'enable' => 'image && image_svg_inline',
         ],
         'image_svg_color' => [
-            'label' => 'SVG Color',
+            'label' => 'Icon/SVG Color',
             'description' => 'Select the SVG color. It will only apply to supported elements defined in the SVG.',
             'type' => 'select',
             'options' => [
@@ -827,7 +813,7 @@ return [
                 'Warning' => 'warning',
                 'Danger' => 'danger',
             ],
-            'enable' => 'image && image_svg_inline',
+            'enable' => 'image || icon',
         ],
         'image_text_color' => [
             'label' => 'Text Color',
@@ -866,12 +852,12 @@ return [
                 'Default' => '',
                 'Large' => 'large',
             ],
-            'enable' => 'link_text && link_style && link_style != \'link-muted\' && link_style != \'link-text\'',
+            'enable' => 'link_text && link_style && !$match(link_style, \'link-(muted|text)\')',
         ],
         'link_fullwidth' => [
             'type' => 'checkbox',
             'text' => 'Full width button',
-            'enable' => 'link_text && link_style && link_style != \'link-muted\' && link_style != \'link-text\'',
+            'enable' => 'link_text && link_style && !$match(link_style, \'link-(muted|text)\')',
         ],
         'link_margin' => [
             'label' => 'Margin Top',
@@ -926,7 +912,7 @@ return [
             'description' => 'Top, bottom, left or right aligned images can be attached to the panel edge. If the image is aligned to the left or right, it will also extend to cover the whole space.',
             'type' => 'checkbox',
             'text' => 'Align image without padding',
-            'show' => 'panel_style',
+            'show' => 'panel_back_style',
             'enable' => 'image_back && image_back_align != \'between\'',
         ],
         'title_back_style' => [
@@ -1282,7 +1268,7 @@ return [
         ],
         'image_back_focal_point' => [
             'label' => 'Focal Point',
-            'description' => 'Set a focal point to adjust the image focus when cropping.',
+            'description' => 'Set a focal point to control cropping.',
             'type' => 'select',
             'options' => [
                 'Top Left' => 'top-left',
@@ -1380,27 +1366,6 @@ return [
             ],
             'enable' => 'link_back && image_back && !panel_back_style && (image_back_link || panel_back_link)',
         ],
-        'icon_back_width' => [
-            'label' => 'Icon Width',
-            'description' => 'Set the icon width.',
-            'enable' => 'icon_back',
-        ],
-        'icon_back_color' => [
-            'label' => 'Icon Color',
-            'description' => 'Set the icon color.',
-            'type' => 'select',
-            'options' => [
-                'None' => '',
-                'Muted' => 'muted',
-                'Emphasis' => 'emphasis',
-                'Primary' => 'primary',
-                'Secondary' => 'secondary',
-                'Success' => 'success',
-                'Warning' => 'warning',
-                'Danger' => 'danger',
-            ],
-            'enable' => 'icon_back',
-        ],
         'image_back_align' => [
             'label' => 'Alignment',
             'description' => 'Align the image to the top, left, right or place it between the title and the content.',
@@ -1435,7 +1400,7 @@ return [
                 'X-Large' => 'xlarge',
                 '2X-Large' => '2xlarge',
             ],
-            'enable' => '(image_back || icon_back) && (image_back_align == \'left\' || image_back_align == \'right\')',
+            'enable' => '(image_back || icon_back) && $match(image_back_align, \'left|right\')',
         ],
         'image_back_grid_column_gap' => [
             'label' => 'Grid Column Gap',
@@ -1448,7 +1413,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => '(image_back || icon_back) && (image_back_align == \'left\' || image_back_align == \'right\') && !(panel_back_image_no_padding && panel_back_style)',
+            'enable' => '(image_back || icon_back) && $match(image_back_align, \'left|right\') && !(panel_back_image_no_padding && panel_back_style)',
         ],
         'image_back_grid_row_gap' => [
             'label' => 'Grid Row Gap',
@@ -1461,7 +1426,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => '(image_back || icon_back) && (image_back_align == \'left\' || image_back_align == \'right\') && !(panel_back_image_no_padding && panel_back_style)',
+            'enable' => '(image_back || icon_back) && $match(image_back_align, \'left|right\') && !(panel_back_image_no_padding && panel_back_style)',
         ],
         'image_back_grid_breakpoint' => [
             'label' => 'Grid Breakpoint',
@@ -1474,14 +1439,14 @@ return [
                 'Large (Desktop)' => 'l',
                 'X-Large (Large Screens)' => 'xl',
             ],
-            'enable' => '(image_back || icon_back) && (image_back_align == \'left\' || image_back_align == \'right\')',
+            'enable' => '(image_back || icon_back) && $match(image_back_align, \'left|right\')',
         ],
         'image_back_vertical_align' => [
             'label' => 'Vertical Alignment',
             'description' => 'Vertically center grid items.',
             'type' => 'checkbox',
             'text' => 'Center',
-            'enable' => '(image_back || icon_back) && (image_back_align == \'left\' || image_back_align == \'right\')',
+            'enable' => '(image_back || icon_back) && $match(image_back_align, \'left|right\')',
         ],
         'image_back_margin' => [
             'label' => 'Margin Top',
@@ -1510,7 +1475,7 @@ return [
             'enable' => 'image_back && image_back_svg_inline',
         ],
         'image_back_svg_color' => [
-            'label' => 'SVG Color',
+            'label' => 'Icon/SVG Color',
             'description' => 'Select the SVG color. It will only apply to supported elements defined in the SVG.',
             'type' => 'select',
             'options' => [
@@ -1523,7 +1488,7 @@ return [
                 'Warning' => 'warning',
                 'Danger' => 'danger',
             ],
-            'enable' => 'image_back && image_back_svg_inline',
+            'enable' => 'image_back || icon_back',
         ],
         'image_back_text_color' => [
             'label' => 'Text Color',
@@ -1536,6 +1501,12 @@ return [
             ],
             'source' => true,
             'enable' => 'image_back',
+        ],
+        'link_back_target' => [
+            'label' => 'Attributes',
+            'type' => 'checkbox',
+            'text' => 'Open in a new window',
+            'enable' => 'link_back',
         ],
         'link_back_style' => [
             'label' => 'Style',
@@ -1562,12 +1533,12 @@ return [
                 'Default' => '',
                 'Large' => 'large',
             ],
-            'enable' => 'link_back && link_back_text && link_back_style && link_back_style != \'link-muted\' && link_back_style != \'link-text\'',
+            'enable' => 'link_back && link_back_text && link_back_style && !$match(link_back_style, \'link-(muted|text)\')',
         ],
         'link_back_fullwidth' => [
             'type' => 'checkbox',
             'text' => 'Full width button',
-            'enable' => 'link_back && link_back_text && link_back_style && link_back_style != \'link-muted\' && link_back_style != \'link-text\'',
+            'enable' => 'link_back && link_back_text && link_back_style && !$match(link_back_style, \'link-(muted|text)\')',
         ],
         'link_back_margin' => [
             'label' => 'Margin Top',
@@ -1648,13 +1619,6 @@ return [
                         'meta',
                         'content',
                         'image',
-                        [
-                            'description' => 'Setting just one value preserves the original proportions. The image will be resized and cropped automatically, and where possible, high resolution images will be auto-generated.',
-                            'name' => '_image_dimension',
-                            'type' => 'grid',
-                            'width' => '1-2',
-                            'fields' => ['image_width', 'image_height'],
-                        ],
                         'image_alt',
                         'icon',
                         'link_text',
@@ -1667,17 +1631,9 @@ return [
                         'meta_back',
                         'content_back',
                         'image_back',
-                        [
-                            'description' => 'Setting just one value preserves the original proportions. The image will be resized and cropped automatically, and where possible, high resolution images will be auto-generated.',
-                            'name' => '_image_dimension',
-                            'type' => 'grid',
-                            'width' => '1-2',
-                            'fields' => ['image_back_width', 'image_back_height'],
-                        ],
                         'image_back_alt',
                         'icon_back',
                         'link_back',
-                        'link_back_target',
                         'link_back_text',
                         'link_back_aria_label',
                     ],
@@ -1757,14 +1713,19 @@ return [
                             'type' => 'group',
                             'divider' => true,
                             'fields' => [
+                                [
+                                    'label' => 'Width/Height',
+                                    'description' => 'Setting just one value preserves the original proportions. The image will be resized and cropped automatically, and where possible, high resolution images will be auto-generated.',
+                                    'type' => 'grid',
+                                    'width' => '1-2',
+                                    'fields' => ['image_width', 'image_height'],
+                                ],
                                 'image_focal_point',
                                 'image_loading',
                                 'image_border',
                                 'image_box_shadow',
                                 'image_box_decoration',
                                 'image_box_decoration_inverse',
-                                'icon_width',
-                                'icon_color',
                                 'image_align',
                                 'image_grid_width',
                                 'image_grid_column_gap',
@@ -1846,6 +1807,13 @@ return [
                             'type' => 'group',
                             'divider' => true,
                             'fields' => [
+                                [
+                                    'label' => 'Width/Height',
+                                    'description' => 'Setting just one value preserves the original proportions. The image will be resized and cropped automatically, and where possible, high resolution images will be auto-generated.',
+                                    'type' => 'grid',
+                                    'width' => '1-2',
+                                    'fields' => ['image_back_width', 'image_back_height'],
+                                ],
                                 'image_back_focal_point',
                                 'image_back_loading',
                                 'image_back_border',
@@ -1855,8 +1823,6 @@ return [
                                 'image_back_link',
                                 'image_back_transition',
                                 'image_back_hover_box_shadow',
-                                'icon_back_width',
-                                'icon_back_color',
                                 'image_back_align',
                                 'image_back_grid_width',
                                 'image_back_grid_column_gap',
@@ -1874,7 +1840,7 @@ return [
                             'label' => 'Link Back',
                             'type' => 'group',
                             'divider' => true,
-                            'fields' => ['link_back_style', 'link_back_size', 'link_back_fullwidth', 'link_back_margin'],
+                            'fields' => ['link_back_target', 'link_back_style', 'link_back_size', 'link_back_fullwidth', 'link_back_margin'],
                         ],
                         [
                             'label' => 'General',

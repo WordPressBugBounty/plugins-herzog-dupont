@@ -3,8 +3,8 @@ Contributors: forrestkirby
 Tags: YOOtheme, YOOtheme Pro, Page Builder
 Requires at least: 6.1
 Tested up to: 7.2
-Requires PHP: 8.2
-Stable tag: 1.12.0
+Requires PHP: 8.3
+Stable tag: 1.13.0
 License: GNU General Public License version 3
 License URI: https://gnu.org/licenses/gpl-3.0
 
@@ -22,6 +22,7 @@ This plugin adds more elements to the element library of the YOOtheme Pro page b
 - Slideshow Grid Element: Display multiple Slideshows within one grid. Every grid item will contain its own Slideshow including navigations, animations and other features.
 - Lottie Element: Display eye-catching and engaging Lottie animations. Choose from a variety of triggers.
 - Reading Progress Element: Display a bar that shows how far an article has been read, below the header or at the bottom of the viewport. Optionally show the estimated reading time and the word count.
+- Modal Element: Display content, an image, a video or a linked page in a modal dialog, or move existing elements of the page into it. It's based on the UIkit Modal component with many of its options. Open it with a button, on page load, when scrolled into view, on exit intent or with a custom trigger, and optionally show it only once per visitor.
 
 == Installation ==
 1. Make sure the latest version of YOOtheme Pro is installed.
@@ -40,8 +41,56 @@ This plugin adds more elements to the element library of the YOOtheme Pro page b
 8. Image Comparison Element
 9. Slideshow Grid Element
 10. Lottie Element
+11. Reading Progress Element
+12. Modal Element
 
 == Changelog ==
+
+= 1.13.0 =
+
+- added reading time icon option to reading progress element
+- added support for lazy loading videos to slideshow grid element
+- added timeline image option to timeline element
+- added icon width option to timeline element
+- added timeline option to meta alignment in timeline element
+- added text alignment option to items in timeline element
+- added align text towards the line option to timeline element
+- added item alignment option to timeline element
+- added masonry option to timeline element
+- added scroll position option to timeline element
+- raised minimum PHP version to 8.3
+- moved plugin to modern plugin structure (Joomla)
+- recompiled style after every plugin update
+- removed style blocks in counter, image comparison and progress elements
+- synced templates and settings with YOOtheme Pro in flipcard, slideshow grid and timeline elements
+- applied focal point to videos in slideshow grid element
+- `load image eagerly` affects first image in slideshow grid element only
+- refactored layout to use CSS grid in timeline element
+- used style colors as defaults for line, icon background and icon border in timeline element
+- removed removed support for iframe videos used like animated images in slideshow grid element
+- removed removed icon width and color options and used image options instead in flipcard and timeline elements
+- fixed grid not filling cards with an image on the left or right in flipcard, slideshow grid and timeline elements
+- fixed smooth scrolling for links with URL fragments in flipcard, slideshow grid and timeline elements
+- fixed "0" not being rendered in title, meta and content fields in flipcard, slideshow grid and timeline elements
+- fixed side image not covering its column with a hover transition in flipcard and timeline elements
+- fixed animate strokes option not working on the back image in flipcard element
+- fixed image field on the back disabled by an icon on the front in flipcard element
+- fixed align image without padding on the back depending on the front panel style in flipcard element
+- fixed PHP warning in content template if the front shows only an icon in flipcard element
+- fixed extra top margin if a color is set and content is empty in progress element
+- fixed option to open link in a new window in slideshow grid element
+- fixed same Ken Burns origin for all slides in slideshow grid element
+- fixed accessibility in slideshow nav in slideshow grid element
+- fixed unescaped filter labels in slideshow grid element
+- fixed double-escaped HTML entities in dynamic filter tags in slideshow grid element
+- fixed column and row alignment applied with masonry or parallax in slideshow grid element
+- fixed parallax columns not justified without a parallax offset in slideshow grid element
+- fixed vertical margin if filter navigation wraps into the next line in slideshow grid element
+- fixed icon invisible in dark sections in timeline element
+- fixed name and groups missing in the style customizer in timeline element
+- fixed empty image column, link or transition wrapper for items without an image in timeline element
+- fixed transition border not animated on hover in timeline element
+- fixed margin of none not removing the top margin of text styles in timeline element
 
 = 1.12.0 =
 

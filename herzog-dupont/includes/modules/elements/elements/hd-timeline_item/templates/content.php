@@ -9,15 +9,15 @@ if ($props['image']) : ?>
 <img src="<?php echo $props['image'] ?>" alt="<?php echo $props['image_alt'] ?>">
 <?php endif ?>
 
-<?php if ($props['title']) : ?>
+<?php if ($props['title'] != '') : ?>
 <<?php echo $element['title_element'] ?>><?php echo $props['title'] ?></<?php echo $element['title_element'] ?>>
 <?php endif ?>
 
-<?php if ($props['meta']) : ?>
+<?php if ($props['meta'] != '') : ?>
 <p><?php echo $props['meta'] ?></p>
 <?php endif ?>
 
-<?php if ($props['content']) : ?>
+<?php if ($props['content'] != '') : ?>
 <div><?php echo $props['content'] ?></div>
 <?php endif ?>
 

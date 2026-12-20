@@ -15,12 +15,20 @@ $title_back = $this->el($props['title_back_element'], [
         'uk-heading-{title_back_decoration}',
         'uk-font-{title_back_font_family}',
         'uk-text-{title_back_color} {@!title_back_color: background}',
-        'uk-margin[-{title_back_margin}]-top {@!title_back_margin: remove}',
-        'uk-margin-remove-top {@title_back_margin: remove}',
+        'uk-link-{title_back_hover_style} {@title_back_link}', // Set here to style links which already come with dynamic content (WP taxonomy links)
+        'uk-margin[-{title_back_margin}]-top',
         'uk-margin-remove-bottom',
     ],
 
 ]);
+
+$titleInnerBack = $props['title_back_color'] == 'background' || $props['title_back_decoration'] == 'line' ? $this->el('span', [
+
+    'class' => [
+        'uk-text-background' => $props['title_back_color'] == 'background',
+    ],
+
+]) : null;
 
 // Meta
 $meta_back = $this->el($props['meta_back_element'], [
@@ -29,9 +37,10 @@ $meta_back = $this->el($props['meta_back_element'], [
         'el-meta-back',
         'uk-{meta_back_style}',
         'uk-text-{meta_back_color}',
-        'uk-margin[-{meta_back_margin}]-top {@!meta_back_margin: remove}',
-        'uk-margin-remove-bottom [uk-margin-{meta_back_margin: remove}-top]' => !in_array($props['meta_back_style'], ['', 'text-meta', 'text-lead', 'text-small', 'text-large']) || $props['meta_back_element'] != 'div',
+        'uk-margin[-{meta_back_margin}]-top',
+        'uk-margin-remove-bottom' => str_starts_with($props['meta_back_style'] ?? '', 'h') || $props['meta_back_element'] != 'div',
     ],
+
 ]);
 
 // Content
@@ -44,8 +53,8 @@ $content_back = $this->el('div', [
         'uk-dropcap {@content_back_dropcap}',
         'uk-column-{content_back_column}[@{content_back_column_breakpoint}]',
         'uk-column-divider {@content_back_column} {@content_back_column_divider}',
-        'uk-margin[-{content_back_margin}]-top {@!content_back_margin: remove}',
-        'uk-margin-remove-bottom [uk-margin-{content_back_margin: remove}-top]' => !in_array($props['content_back_style'], ['', 'text-meta', 'text-lead', 'text-small', 'text-large']),
+        'uk-margin[-{content_back_margin}]-top',
+        'uk-margin-remove-bottom' => str_starts_with($props['content_back_style'] ?? '', 'h'),
     ],
 
 ]);
@@ -92,32 +101,24 @@ $cell_content_back = $this->el('div', [
 
 ?>
 
-<?php if ($props['title_back'] && $props['title_back_align'] == 'left') : ?>
+<?php if ($props['title_back'] != '' && $props['title_back_align'] == 'left') : ?>
 <?php echo $grid_back($props) ?>
     <?php echo $cell_title_back($props) ?>
 <?php endif ?>
 
-        <?php if ($props['meta_back'] && $props['meta_back_align'] == 'above-title') : ?>
+        <?php if ($props['meta_back'] != '' && $props['meta_back_align'] == 'above-title') : ?>
         <?php echo $meta_back($props, $props['meta_back']) ?>
         <?php endif ?>
 
-        <?php if ($props['title_back']) : ?>
-        <?php echo $title_back($props) ?>
-            <?php if ($props['title_back_color'] == 'background') : ?>
-            <span class="uk-text-background"><?php echo $props['title_back'] ?></span>
-            <?php elseif ($props['title_back_decoration'] == 'line') : ?>
-            <span><?php echo $props['title_back'] ?></span>
-            <?php else : ?>
-            <?php echo $props['title_back'] ?>
-            <?php endif ?>
-        <?php echo $title_back->end() ?>
+        <?php if ($props['title_back'] != '') : ?>
+        <?php echo $title_back($props, $titleInnerBack ? $titleInnerBack([], $props['title_back']) : $props['title_back']) ?>
         <?php endif ?>
 
-        <?php if ($props['meta_back'] && $props['meta_back_align'] == 'below-title') : ?>
+        <?php if ($props['meta_back'] != '' && $props['meta_back_align'] == 'below-title') : ?>
         <?php echo $meta_back($props, $props['meta_back']) ?>
         <?php endif ?>
 
-    <?php if ($props['title_back'] && $props['title_back_align'] == 'left') : ?>
+    <?php if ($props['title_back'] != '' && $props['title_back_align'] == 'left') : ?>
     <?php echo $cell_title_back->end() ?>
     <?php echo $cell_content_back($props) ?>
     <?php endif ?>
@@ -126,15 +127,15 @@ $cell_content_back = $this->el('div', [
         <?php echo $props['image_back'] ?>
         <?php endif ?>
 
-        <?php if ($props['meta_back'] && $props['meta_back_align'] == 'above-content') : ?>
+        <?php if ($props['meta_back'] != '' && $props['meta_back_align'] == 'above-content') : ?>
         <?php echo $meta_back($props, $props['meta_back']) ?>
         <?php endif ?>
 
-        <?php if ($props['content_back']) : ?>
+        <?php if ($props['content_back'] != '') : ?>
         <?php echo $content_back($props, $props['content_back']) ?>
         <?php endif ?>
 
-        <?php if ($props['meta_back'] && $props['meta_back_align'] == 'below-content') : ?>
+        <?php if ($props['meta_back'] != '' && $props['meta_back_align'] == 'below-content') : ?>
         <?php echo $meta_back($props, $props['meta_back']) ?>
         <?php endif ?>
 
@@ -142,7 +143,7 @@ $cell_content_back = $this->el('div', [
         <?php echo $link_back_container($props, $link_back($props, $props['link_back_text'])) ?>
         <?php endif ?>
 
-<?php if ($props['title_back'] && $props['title_back_align'] == 'left') : ?>
+<?php if ($props['title_back'] != '' && $props['title_back_align'] == 'left') : ?>
     <?php echo $cell_content_back->end() ?>
 <?php echo $grid_back->end() ?>
 <?php endif ?>

@@ -11,20 +11,15 @@ defined('ABSPATH') or die();
 $props['circle_radius'] = is_numeric($props['circle_radius']) && $props['circle_radius'] > 0 ? (float) $props['circle_radius'] : 90.0;
 $props['circle_stroke_width'] = is_numeric($props['circle_stroke_width']) && $props['circle_stroke_width'] >= 0 ? (float) $props['circle_stroke_width'] : 9.0;
 
-// The percentage keeps its decimals, so that the CSS animation and the script end at the
-// same point. An empty percentage leaves the circle empty.
+// An empty percentage leaves the circle empty.
 $props['percentage'] = is_numeric($props['percentage']) ? (float) $props['percentage'] : 0.0;
+
+// The duration accepts dynamic content, for example '2000 ms'. The script needs a number.
+$props['duration'] = (float) $props['duration'];
 
 $cx = $cy = $props['circle_radius'] * 1.1;
 $circleWidth = $circleHeight = $cx * 2;
 $viewBox = '0 0 ' . $circleWidth . ' ' . $circleWidth;
-$uniqid = "hd-counter-{$layout_prefix}{$this->uid()}";
-$dashOffsetStart = 2 * M_PI * $props['circle_radius'];
-$dashOffsetEnd = 2 * M_PI * $props['circle_radius'] * (1 - $props['percentage'] / 100);
-
-// The duration accepts dynamic content and is printed into a style block, so only a
-// number may get there.
-$duration = (float) $props['duration'];
 
 $el = $this->el('div', [
 
@@ -49,10 +44,6 @@ $el = $this->el('div', [
 
     'data-duration' => [
         '{duration}',
-    ],
-
-    'data-uniqid' => [
-        $uniqid,
     ],
 
 ]);
@@ -150,22 +141,6 @@ if ($props['unit']) {
 
 ?>
 <?php echo $el($props, $attrs) ?>
-
-    <style>
-    #<?php echo $uniqid ?> .hd-counter-value {
-        animation: <?php echo $uniqid ?> <?php echo $duration ?>ms;
-    }
-
-    @keyframes <?php echo $uniqid ?> {
-        from {
-            stroke-dashoffset: <?php echo $dashOffsetStart ?>;
-        }
-
-        to {
-            stroke-dashoffset: <?php echo $dashOffsetEnd ?>;
-        }
-    }
-    </style>
 
     <?php if($props['show_circle']) : ?>
 

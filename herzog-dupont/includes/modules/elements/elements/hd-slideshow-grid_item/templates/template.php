@@ -5,13 +5,6 @@
 // No direct access to this file
 defined('ABSPATH') or die();
 
-// Display
-foreach (['title', 'meta', 'content', 'link'] as $key) {
-    if (!$element["show_{$key}"]) { $props[$key] = ''; }
-}
-
-if (!$element['show_image']) { $props['image_1'] = $props['image_2'] = $props['image_3'] = $props['video_1'] = $props['video_2'] = $props['video_3'] = ''; }
-
 // Override default settings
 $element['panel_style'] = $props['panel_style'] ?: $element['panel_style'];
 if ($element['grid_masonry']) {
@@ -19,11 +12,11 @@ if ($element['grid_masonry']) {
 }
 
 // Image
-$image = trim($this->render("{$__dir}/template-slideshow", compact('props')));
+$props['image'] = $this->render("{$__dir}/template-slideshow", compact('props', 'element'));
 
 // New logic shortcuts
-$element['has_panel_image_no_padding'] = $image && (!$element['panel_style'] || $element['panel_image_no_padding']) && $element['image_align'] != 'between';
-$element['has_no_padding'] = !$element['panel_style'] && (!$image || ($image && $element['image_align'] == 'between'));
+$element['has_panel_image_no_padding'] = $props['image'] && (!$element['panel_style'] || $element['panel_image_no_padding']) && $element['image_align'] != 'between';
+$element['has_no_padding'] = !$element['panel_style'] && (!$props['image'] || ($props['image'] && $element['image_align'] == 'between'));
 
 // Panel/Card/Tile
 $el = $this->el($props['item_element'] ?: 'div', [
@@ -36,7 +29,7 @@ $el = $this->el($props['item_element'] ?: 'div', [
         'uk-padding[-{!panel_padding: default}] {@panel_style: |tile-.*} {@panel_padding} {@!has_panel_image_no_padding} {@!has_no_padding}',
         'uk-card-body {@panel_style: card-.*} {@panel_padding} {@!has_panel_image_no_padding} {@!has_no_padding}',
         'uk-margin-remove-first-child' => !in_array($element['image_align'], ['left', 'right']) || !($element['panel_padding'] && $element['has_panel_image_no_padding']),
-        'uk-flex {@panel_style} {@has_panel_image_no_padding} {@image_align: left|right}', // Let images cover the card/tile height if they have different heights
+        'uk-flex uk-flex-column {@panel_style} {@has_panel_image_no_padding} {@image_align: left|right}', // Let images cover the card/tile height if they have different heights
     ],
 
 ]);
@@ -47,7 +40,7 @@ $grid = $this->el('div', [
     'class' => [
         'uk-child-width-expand',
         $element['panel_style'] && $element['has_panel_image_no_padding']
-            ? 'uk-grid-collapse uk-grid-match'
+            ? 'uk-flex-1 uk-grid-collapse uk-grid-match'
             : ($element['image_grid_column_gap'] == $element['image_grid_row_gap']
                 ? 'uk-grid-{image_grid_column_gap}'
                 : '[uk-grid-column-{image_grid_column_gap}] [uk-grid-row-{image_grid_row_gap}]'),
@@ -75,9 +68,9 @@ $content = $this->el('div', [
         'uk-card-body {@panel_style: card-.*} {@panel_padding} {@has_panel_image_no_padding}',
         'uk-margin-remove-first-child {@panel_padding} {@has_panel_image_no_padding}',
         // 1 Column Content Width
-        'uk-container uk-container-{panel_content_width}' => $image && $element['image_align'] == 'top' && !$element['panel_style'] && !$element['panel_padding'] && !$element['item_maxwidth'] && (!$element['grid_default'] || $element['grid_default'] == '1') && (!$element['grid_small'] || $element['grid_small'] == '1') && (!$element['grid_medium'] || $element['grid_medium'] == '1') && (!$element['grid_large'] || $element['grid_large'] == '1') && (!$element['grid_xlarge'] || $element['grid_xlarge'] == '1'),
+        'uk-container uk-container-{panel_content_width}' => $props['image'] && $element['image_align'] == 'top' && !$element['panel_style'] && !$element['panel_padding'] && !$element['item_maxwidth'] && (!$element['grid_default'] || $element['grid_default'] == '1') && (!$element['grid_small'] || $element['grid_small'] == '1') && (!$element['grid_medium'] || $element['grid_medium'] == '1') && (!$element['grid_large'] || $element['grid_large'] == '1') && (!$element['grid_xlarge'] || $element['grid_xlarge'] == '1'),
         'uk-flex-1 uk-flex uk-flex-column {@panel_expand}',
-        'uk-margin-remove-first-child {@panel_expand}' => !$image,
+        'uk-margin-remove-first-child {@panel_expand}' => !$props['image'],
     ],
 
 ]);
@@ -97,7 +90,7 @@ $link = include "{$__dir}/template-link.php";
 
 // Card media
 if ($element['panel_style'] && $element['has_panel_image_no_padding']) {
-    $image = $this->el('div', [
+    $props['image'] = $this->el('div', [
 
         'class' => [
             'uk-card-media-{image_align} {@panel_style: card-.*}',
@@ -108,17 +101,17 @@ if ($element['panel_style'] && $element['has_panel_image_no_padding']) {
             'cls: uk-card-media-{image_align} uk-card-media-top; mode: media; media: @{image_grid_breakpoint} {@image_align: left|right} {@panel_style: card-.*}',
         ],
 
-    ], $image)->render($element);
+    ], $props['image'])->render($element);
 }
 
 ?>
 
 <?php echo $el($element, $attrs) ?>
 
-    <?php if ($image && in_array($element['image_align'], ['left', 'right'])) : ?>
+    <?php if ($props['image'] && in_array($element['image_align'], ['left', 'right'])) : ?>
 
         <?php echo $grid($element) ?>
-            <?php echo $cell_image($element, $image) ?>
+            <?php echo $cell_image($element, $props['image']) ?>
             <?php echo $cell_content($element) ?>
 
                 <?php if ($this->expr($content->attrs['class'], $element)) : ?>
@@ -133,17 +126,17 @@ if ($element['panel_style'] && $element['has_panel_image_no_padding']) {
     <?php else : ?>
 
         <?php if ($element['image_align'] == 'top') : ?>
-        <?php echo $image ?>
+        <?php echo $props['image'] ?>
         <?php endif ?>
 
         <?php if ($this->expr($content->attrs['class'], $element)) : ?>
-            <?php echo $content($element, $this->render("{$__dir}/template-content", compact('props', 'image', 'link'))) ?>
+            <?php echo $content($element, $this->render("{$__dir}/template-content", compact('props', 'link'))) ?>
         <?php else : ?>
-            <?php echo $this->render("{$__dir}/template-content", compact('props', 'image', 'link')) ?>
+            <?php echo $this->render("{$__dir}/template-content", compact('props', 'link')) ?>
         <?php endif ?>
 
         <?php if ($element['image_align'] == 'bottom') : ?>
-        <?php echo $image ?>
+        <?php echo $props['image'] ?>
         <?php endif ?>
 
     <?php endif ?>

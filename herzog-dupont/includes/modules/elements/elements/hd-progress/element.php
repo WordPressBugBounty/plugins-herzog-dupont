@@ -31,18 +31,16 @@ return [
         'content' => __DIR__ . '/templates/content.php',
     ],
     'transforms' => [
-        'render' => function ($node, array $params) {
-            // The prefix of the layout keeps the ids apart if layouts are cached separately. Only
-            // characters that are safe in an id and in a style block are kept.
-            $node->layout_prefix = empty($params['prefix']) ? '' : preg_replace('/[^\w-]/', '', "{$params['prefix']}-");
-
+        'render' => function ($node) {
             /**
              * @var Metadata $metadata
              */
             $metadata = app(Metadata::class);
 
+            $style = Path::get('./css/hd-progress.css');
             $script = Path::get('./js/hd-progress.js');
 
+            $metadata->set('style:builder-hd-progress', ['href' => $style, 'version' => (string) filemtime($style)]);
             $metadata->set('script:builder-hd-progress', ['src' => $script, 'defer' => true, 'version' => (string) filemtime($script)]);
 
             // Don't render element if content fields are empty. A number field set to 0 is not

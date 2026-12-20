@@ -33,7 +33,6 @@ return [
         'meta_align' => 'below-title',
         'meta_element' => 'div',
         'content_column_breakpoint' => 'm',
-        'icon_width' => 80,
         'timeline_icon_width' => 40,
         'image_align' => 'top',
         'image_grid_width' => '1-2',
@@ -93,10 +92,25 @@ return [
             'label' => 'Line Color',
             'description' => 'Set the color for the timeline.',
             'type' => 'color',
-            'default' => 'rgba(0, 0, 0, 0.1)',
+        ],
+        'line_progress' => [
+            'label' => 'Scroll Position',
+            'description' => 'Fill the line down to the middle of the screen while scrolling and outline the icons that it has passed.',
+            'type' => 'checkbox',
+            'text' => 'Show the scroll position',
+        ],
+        'line_progress_color' => [
+            'label' => 'Progress Color',
+            'description' => 'Set the color for the filled line and the outline of the icons.',
+            'type' => 'color',
+            'enable' => 'line_progress',
+        ],
+        'timeline_icon_width' => [
+            'label' => 'Icon Width',
+            'description' => 'Set the icon width.',
         ],
         'timeline_icon_color' => [
-            'label' => 'Timeline Icon Color',
+            'label' => 'Icon Color',
             'description' => 'Set the icon color.',
             'type' => 'select',
             'default' => '',
@@ -109,19 +123,16 @@ return [
                 'Warning' => 'warning',
                 'Danger' => 'danger',
             ],
-            'enable' => 'show_image',
         ],
         'timeline_icon_background' => [
-            'label' => 'Timeline Icon Background Color',
+            'label' => 'Icon Background Color',
             'description' => 'Set the background color for the icons.',
             'type' => 'color',
-            'default' => 'rgba(255, 255, 255, 1)',
         ],
         'timeline_icon_border' => [
-            'label' => 'Timeline Icon Border Color',
+            'label' => 'Icon Border Color',
             'description' => 'Set the border color for the icons.',
             'type' => 'color',
-            'default' => 'rgba(0, 0, 0, 0.1)',
         ],
         'item_margin' => [
             'label' => 'Item Margin Top',
@@ -200,6 +211,18 @@ return [
                 'Left Alternate' => 'left-alternate',
                 'Right Alternate' => 'right-alternate',
             ],
+        ],
+        'masonry' => [
+            'label' => 'Masonry',
+            'description' => 'Start each item halfway down the item before it to reduce the empty space next to the items. Only applies to the alternate item alignments.',
+            'type' => 'checkbox',
+            'text' => 'Enable masonry effect',
+        ],
+        'text_align_line' => [
+            'label' => 'Text Alignment',
+            'description' => 'Align the text of each item towards the line. The text alignment of an item takes precedence.',
+            'type' => 'checkbox',
+            'text' => 'Align text towards the line',
         ],
         'panel_style' => [
             'label' => 'Style',
@@ -503,6 +526,7 @@ return [
                 'Below Title' => 'below-title',
                 'Above Content' => 'above-content',
                 'Below Content' => 'below-content',
+                'Timeline' => 'timeline',
             ],
             'enable' => 'show_meta',
         ],
@@ -533,7 +557,7 @@ return [
                 'X-Large' => 'xlarge',
                 'None' => 'remove',
             ],
-            'enable' => 'show_meta',
+            'enable' => "show_meta && meta_align != 'timeline'",
         ],
         'content_style' => [
             'label' => 'Style',
@@ -570,7 +594,7 @@ return [
             'description' => 'Display the first letter of the paragraph as a large initial.',
             'type' => 'checkbox',
             'text' => 'Enable drop cap',
-            'enable' => 'show_content && (content_display != \'lightbox\' && lightbox || !lightbox)',
+            'enable' => 'show_content',
         ],
         'content_column' => [
             'label' => 'Columns',
@@ -620,12 +644,14 @@ return [
             'enable' => 'show_content',
         ],
         'image_width' => [
+            'type' => 'number',
             'attrs' => [
                 'placeholder' => 'auto',
             ],
             'enable' => 'show_image',
         ],
         'image_height' => [
+            'type' => 'number',
             'attrs' => [
                 'placeholder' => 'auto',
             ],
@@ -718,27 +744,6 @@ return [
             ],
             'enable' => 'show_link && show_image && !panel_style && (image_link || panel_link)',
         ],
-        'icon_width' => [
-            'label' => 'Icon Width',
-            'description' => 'Set the icon width.',
-            'enable' => 'show_image',
-        ],
-        'icon_color' => [
-            'label' => 'Icon Color',
-            'description' => 'Set the icon color.',
-            'type' => 'select',
-            'options' => [
-                'None' => '',
-                'Muted' => 'muted',
-                'Emphasis' => 'emphasis',
-                'Primary' => 'primary',
-                'Secondary' => 'secondary',
-                'Success' => 'success',
-                'Warning' => 'warning',
-                'Danger' => 'danger',
-            ],
-            'enable' => 'show_image',
-        ],
         'image_align' => [
             'label' => 'Alignment',
             'description' => 'Align the image to the top, left, right or place it between the title and the content.',
@@ -773,7 +778,7 @@ return [
                 'X-Large' => 'xlarge',
                 '2X-Large' => '2xlarge',
             ],
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => 'show_image && $match(image_align, \'left|right\')',
         ],
         'image_grid_column_gap' => [
             'label' => 'Grid Column Gap',
@@ -786,7 +791,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\') && !(panel_image_no_padding && panel_style)',
+            'enable' => 'show_image && $match(image_align, \'left|right\') && !(panel_image_no_padding && panel_style)',
         ],
         'image_grid_row_gap' => [
             'label' => 'Grid Row Gap',
@@ -799,7 +804,7 @@ return [
                 'Large' => 'large',
                 'None' => 'collapse',
             ],
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\') && !(panel_image_no_padding && panel_style)',
+            'enable' => 'show_image && $match(image_align, \'left|right\') && !(panel_image_no_padding && panel_style)',
         ],
         'image_grid_breakpoint' => [
             'label' => 'Grid Breakpoint',
@@ -812,14 +817,14 @@ return [
                 'Large (Desktop)' => 'l',
                 'X-Large (Large Screens)' => 'xl',
             ],
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => 'show_image && $match(image_align, \'left|right\')',
         ],
         'image_vertical_align' => [
             'label' => 'Vertical Alignment',
             'description' => 'Vertically center grid items.',
             'type' => 'checkbox',
             'text' => 'Center',
-            'enable' => 'show_image && (image_align == \'left\' || image_align == \'right\')',
+            'enable' => 'show_image && $match(image_align, \'left|right\')',
         ],
         'image_margin' => [
             'label' => 'Margin Top',
@@ -848,7 +853,7 @@ return [
             'enable' => 'show_image && image_svg_inline',
         ],
         'image_svg_color' => [
-            'label' => 'SVG Color',
+            'label' => 'Icon/SVG Color',
             'description' => 'Select the SVG color. It will only apply to supported elements defined in the SVG.',
             'type' => 'select',
             'options' => [
@@ -861,7 +866,7 @@ return [
                 'Warning' => 'warning',
                 'Danger' => 'danger',
             ],
-            'enable' => 'show_image && image_svg_inline',
+            'enable' => 'show_image',
         ],
         'image_text_color' => [
             'label' => 'Text Color',
@@ -876,7 +881,7 @@ return [
             'enable' => 'show_image',
         ],
         'link_target' => [
-            'label' => 'Target',
+            'label' => 'Attributes',
             'type' => 'checkbox',
             'text' => 'Open in a new window',
             'enable' => 'show_link',
@@ -916,12 +921,12 @@ return [
                 'Default' => '',
                 'Large' => 'large',
             ],
-            'enable' => 'show_link && link_style && link_style != \'link-muted\' && link_style != \'link-text\'',
+            'enable' => 'show_link && link_style && !$match(link_style, \'link-(muted|text)\')',
         ],
         'link_fullwidth' => [
             'type' => 'checkbox',
             'text' => 'Full width button',
-            'enable' => 'show_link && link_style && link_style != \'link-muted\' && link_style != \'link-text\'',
+            'enable' => 'show_link && link_style && !$match(link_style, \'link-(muted|text)\')',
         ],
         'link_margin' => [
             'label' => 'Margin Top',
@@ -1007,11 +1012,14 @@ return [
                     'title' => 'Settings',
                     'fields' => [
                         [
-                            'label' => 'Colors',
+                            'label' => 'Timeline',
                             'type' => 'group',
                             'divider' => true,
                             'fields' => [
                                 'line_color',
+                                'line_progress',
+                                'line_progress_color',
+                                'timeline_icon_width',
                                 'timeline_icon_color',
                                 'timeline_icon_border',
                                 'timeline_icon_background',
@@ -1028,6 +1036,8 @@ return [
                                 'align_medium',
                                 'align_large',
                                 'align_xlarge',
+                                'masonry',
+                                'text_align_line',
                             ],
                         ],
                         [
@@ -1110,8 +1120,6 @@ return [
                                 'image_transition',
                                 'image_transition_border',
                                 'image_hover_box_shadow',
-                                'icon_width',
-                                'icon_color',
                                 'image_align',
                                 'image_grid_width',
                                 'image_grid_column_gap',

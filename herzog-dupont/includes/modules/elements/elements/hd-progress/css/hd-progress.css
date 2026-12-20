@@ -1,0 +1,10 @@
+/* Herzog Dupont for YOOtheme Pro Copyright (C) 2026 Thomas Weidlich GNU GPL v3 */
+
+.hd-progress .hd-progress-value-color::-webkit-progress-value {
+	background-color: var(--hd-progress-value-color);
+}
+
+/* Not in one rule, a browser drops a rule with a selector it doesn't know */
+.hd-progress .hd-progress-value-color::-moz-progress-bar {
+	background-color: var(--hd-progress-value-color);
+}

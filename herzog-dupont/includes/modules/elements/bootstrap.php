@@ -26,6 +26,13 @@ return [
         ],
     ],
 
+    'config' => [
+
+        // Name and groups in the style customizer
+        StylerConfig::class => __DIR__ . '/src/styler.json',
+
+    ],
+
     'events' => [
 
         // Add settings Panels

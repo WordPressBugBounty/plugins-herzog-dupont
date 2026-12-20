@@ -16,7 +16,7 @@ class SettingsListener
 {
     public static function initCustomizer(Config $config): void
     {
-        // Add settings panel and style customizer components
+        // Add settings panel
         $config->addFile('customizer', Path::get('./customizer.json'));
 
         // Add a checkbox for every element in this package

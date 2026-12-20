@@ -5,366 +5,88 @@
 // No direct access to this file
 defined('ABSPATH') or die();
 
-$has_image = $props['image_1'] || $props['image_2'] || $props['image_3'] || $props['video_1'] || $props['video_2'] || $props['video_3'];
-
-// Slideshow
-if ($has_image) {
-
-    $el = $this->el('div', [
-
-        'class' => [
-            'uk-margin[-{image_margin}]-top {@!image_margin: remove}' => $element['image_align'] == 'between' || ($element['image_align'] == 'bottom' && !($element['panel_style'] && $element['panel_image_no_padding'])),
-        ],
-
-        'uk-slideshow' => $this->expr([
-            'ratio: {slideshow_ratio};',
-            'minHeight: {slideshow_min_height};',
-            'maxHeight: {slideshow_max_height};',
-            'animation: {slideshow_animation};',
-            'velocity: {slideshow_velocity};',
-            'autoplay: {slideshow_autoplay}; [pauseOnHover: false; {!slideshow_autoplay_pause}; ] [autoplayInterval: {slideshow_autoplay_interval}000;]',
-        ], $element) ?: true,
-
-    ]);
-
-    // Container
-    $container = $this->el('div', [
-
-        'class' => [
-            'uk-position-relative',
-            'uk-visible-toggle {@slidenav} {@slidenav_hover}',
-        ],
-
-        'tabindex' => ['-1 {@slidenav} {@slidenav_hover}'],
-
-    ]);
-
-    // Items
-    $items = $this->el('ul', [
-
-        'class' => [
-            'uk-slideshow-items',
-            'uk-box-shadow-{image_box_shadow} {@!panel_style}',
-        ],
-
-    ]);
-
-    // Extra effect for pull/push
-    $opacity = $element['text_color'] === 'light' ? '0.5' : '0.2';
-
-    $pull_push = $this->el('div', [
-
-        'class' => [
-            'uk-position-cover',
-        ],
-
-        'uk-slideshow-parallax' => $element['slideshow_animation'] == 'push'
-            ? 'scale: 1.2,1.2,1'
-            : 'scale: 1,1.2,1.2',
-    ]);
-
-    // Kenburns
-    $kenburns_alternate = [
-        'center-left',
-        'top-right',
-        'bottom-left',
-        'top-center',
-        '', // center-center
-        'bottom-right',
-    ];
-
-    $kenburns = $this->el('div', [
-
-        'class' => [
-            'uk-position-cover uk-animation-kenburns uk-animation-reverse',
-            'uk-transform-origin-{0}' => $element['slideshow_kenburns'] == 'alternate'
-                ? $kenburns_alternate[$i % count($kenburns_alternate)]
-                : ($element['slideshow_kenburns'] == 'center-center'
-                    ? ''
-                    : $element['slideshow_kenburns']),
-        ],
-
-        'style' => [
-            '-webkit-animation-duration: {slideshow_kenburns_duration}s;',
-            'animation-duration: {slideshow_kenburns_duration}s;',
-        ],
-
-    ]);
-
-    // Image 1
-    $image_1 = $this->el('image', [
-
-        'class' => [
-            'el-image',
-        ],
-
-        'src' => $props['image_1'],
-        'alt' => $props['image_1_alt'],
-        'loading' => $element['image_loading'] ? false : null,
-        'width' => $element['image_width'],
-        'height' => $element['image_height'],
-        'focal_point' => $props['image_1_focal_point'],
-        'uk-cover' => true,
-        'thumbnail' => true,
-    ]);
-
-    // Video 1
-    if ($iframe = $this->iframeVideo($props['video_1'])) {
-
-        $video_1 = $this->el('iframe', [
-
-            'class' => [
-                'uk-disabled',
-            ],
-
-            'src' => $iframe,
-            'frameborder' => '0',
-
-        ]);
-
-    } else {
-
-        $video_1 = $this->el('video', [
-
-            'src' => $props['video_1'],
-            'controls' => false,
-            'loop' => true,
-            'autoplay' => true,
-            'muted' => true,
-            'playsinline' => true,
-
-        ]);
-
+// Slides
+$slides = [];
+foreach ([1, 2, 3] as $i) {
+    if ($props["image_$i"] || $props["video_$i"]) {
+        $slides[] = [
+            'image' => $props["image_$i"],
+            'image_alt' => $props["image_{$i}_alt"],
+            'image_focal_point' => $props["image_{$i}_focal_point"],
+            'video' => $props["video_$i"],
+            'thumbnail' => $props["thumbnail_$i"],
+            'thumbnail_focal_point' => $props["thumbnail_{$i}_focal_point"],
+        ];
     }
-
-    $video_1->attr([
-
-        'width' => $element['image_width'],
-        'height' => $element['image_height'],
-
-        'class' => ['el-image'],
-
-        'uk-cover' => true,
-
-    ]);
-
-    // Image 2
-    $image_2 = $this->el('image', [
-
-        'class' => [
-            'el-image',
-        ],
-
-        'src' => $props['image_2'],
-        'alt' => $props['image_2_alt'],
-        'loading' => $element['image_loading'] ? false : null,
-        'width' => $element['image_width'],
-        'height' => $element['image_height'],
-        'focal_point' => $props['image_2_focal_point'],
-        'uk-cover' => true,
-        'thumbnail' => true,
-    ]);
-
-    // Video 2
-    if ($iframe = $this->iframeVideo($props['video_2'])) {
-
-        $video_2 = $this->el('iframe', [
-
-            'class' => [
-                'uk-disabled',
-            ],
-
-            'src' => $iframe,
-            'frameborder' => '0',
-
-        ]);
-
-    } else {
-
-        $video_2 = $this->el('video', [
-
-            'src' => $props['video_2'],
-            'controls' => false,
-            'loop' => true,
-            'autoplay' => true,
-            'muted' => true,
-            'playsinline' => true,
-
-        ]);
-
-    }
-
-    $video_2->attr([
-
-        'width' => $element['image_width'],
-        'height' => $element['image_height'],
-
-        'class' => ['el-image'],
-
-        'uk-cover' => true,
-
-    ]);
-
-    // Image 3
-    $image_3 = $this->el('image', [
-
-        'class' => [
-            'el-image',
-        ],
-
-        'src' => $props['image_3'],
-        'alt' => $props['image_3_alt'],
-        'loading' => $element['image_loading'] ? false : null,
-        'width' => $element['image_width'],
-        'height' => $element['image_height'],
-        'focal_point' => $props['image_3_focal_point'],
-        'uk-cover' => true,
-        'thumbnail' => true,
-    ]);
-
-    // Video 3
-    if ($iframe = $this->iframeVideo($props['video_3'])) {
-
-        $video_3 = $this->el('iframe', [
-
-            'class' => [
-                'uk-disabled',
-            ],
-
-            'src' => $iframe,
-            'frameborder' => '0',
-
-        ]);
-
-    } else {
-
-        $video_3 = $this->el('video', [
-
-            'src' => $props['video_3'],
-            'controls' => false,
-            'loop' => true,
-            'autoplay' => true,
-            'muted' => true,
-            'playsinline' => true,
-
-        ]);
-
-    }
-
-    $video_3->attr([
-
-        'width' => $element['image_width'],
-        'height' => $element['image_height'],
-
-        'class' => ['el-image'],
-
-        'uk-cover' => true,
-
-    ]);
-
 }
 
-?>
+if (!$slides) {
+    return;
+}
 
-<?php if ($has_image) : ?>
+$el = $this->el('div', [
+
+    'class' => [
+        'uk-margin[-{image_margin}]-top {@!image_margin: remove}' => $element['image_align'] == 'between' || ($element['image_align'] == 'bottom' && !($element['panel_style'] && $element['panel_image_no_padding'])),
+    ],
+
+    'uk-slideshow' => $this->expr([
+        'ratio: {slideshow_ratio};',
+        'minHeight: {slideshow_min_height};',
+        'maxHeight: {slideshow_max_height};',
+        'animation: {slideshow_animation};',
+        'velocity: {slideshow_velocity};',
+        'autoplay: {slideshow_autoplay}; [pauseOnHover: false; {!slideshow_autoplay_pause}; ] [autoplayInterval: {slideshow_autoplay_interval}000;]',
+    ], $element) ?: true,
+
+]);
+
+// Container
+$container = $this->el('div', [
+
+    'class' => [
+        'uk-position-relative',
+        'uk-visible-toggle {@slidenav} {@slidenav_hover}',
+    ],
+
+    'tabindex' => ['-1 {@slidenav} {@slidenav_hover}'],
+
+]);
+
+// Items
+$items = $this->el('div', [
+
+    'class' => [
+        'uk-slideshow-items',
+        'uk-box-shadow-{image_box_shadow} {@!panel_style}',
+    ],
+
+]);
+
+?>
 
 <?php echo $el($element) ?>
 
     <?php echo $container($element) ?>
 
-            <?php echo $items($element) ?>
-
-                <?php if ($props['image_1'] || $props['video_1']) : ?>
-                <li>
-
-                    <?php if (in_array($element['slideshow_animation'], ['push', 'pull'])) : ?>
-                    <?php echo $pull_push($element) ?>
-                    <?php endif ?>
-
-                        <?php if ($element['slideshow_kenburns']) : ?>
-                        <?php echo $kenburns($element) ?>
-                        <?php endif ?>
-
-                            <?php echo $props['image_1'] ? $image_1() : '' ?>
-                            <?php echo $props['video_1'] && !$props['image_1'] ? $video_1([], '') : '' ?>
-
-                        <?php if ($element['slideshow_kenburns']) : ?>
-                        </div>
-                        <?php endif ?>
-
-                    <?php if (in_array($element['slideshow_animation'], ['push', 'pull'])) : ?>
-                    </div>
-                    <?php endif ?>
-
-                </li>
-                <?php endif ?>
-
-                <?php if ($props['image_2'] || $props['video_2']) : ?>
-                <li>
-                    
-                    <?php if (in_array($element['slideshow_animation'], ['push', 'pull'])) : ?>
-                    <?php echo $pull_push($element) ?>
-                    <?php endif ?>
-
-                        <?php if ($element['slideshow_kenburns']) : ?>
-                        <?php echo $kenburns($element) ?>
-                        <?php endif ?>
-
-                            <?php echo $props['image_2'] ? $image_2() : '' ?>
-                            <?php echo $props['video_2'] && !$props['image_2'] ? $video_2([], '') : '' ?>
-
-                        <?php if ($element['slideshow_kenburns']) : ?>
-                        </div>
-                        <?php endif ?>
-
-                    <?php if (in_array($element['slideshow_animation'], ['push', 'pull'])) : ?>
-                    </div>
-                    <?php endif ?>
-
-                </li>
-                <?php endif ?>
-
-                <?php if ($props['image_3'] || $props['video_3']) : ?>
-                <li>
-                    
-                    <?php if (in_array($element['slideshow_animation'], ['push', 'pull'])) : ?>
-                    <?php echo $pull_push($element) ?>
-                    <?php endif ?>
-
-                        <?php if ($element['slideshow_kenburns']) : ?>
-                        <?php echo $kenburns($element) ?>
-                        <?php endif ?>
-
-                            <?php echo $props['image_3'] ? $image_3() : '' ?>
-                            <?php echo $props['video_3'] && !$props['image_3'] ? $video_3([], '') : '' ?>
-
-                        <?php if ($element['slideshow_kenburns']) : ?>
-                        </div>
-                        <?php endif ?>
-
-                    <?php if (in_array($element['slideshow_animation'], ['push', 'pull'])) : ?>
-                    </div>
-                    <?php endif ?>
-
-                </li>
-                <?php endif ?>
-
-            </ul>
+        <?php echo $items($element) ?>
+            <?php foreach ($slides as $i => $slide) : ?>
+            <div><?php echo $this->render("{$__dir}/template-slide", ['props' => $slide, 'i' => $i]) ?></div>
+            <?php endforeach ?>
+        <?php echo $items->end() ?>
 
         <?php if ($element['slidenav']) : ?>
         <?php echo $this->render("{$__dir}/template-slidenav") ?>
         <?php endif ?>
 
         <?php if ($element['nav'] && !$element['nav_below']) : ?>
-        <?php echo $this->render("{$__dir}/template-nav") ?>
+        <?php echo $this->render("{$__dir}/template-nav", compact('slides')) ?>
         <?php endif ?>
 
-    </div>
+    <?php echo $container->end() ?>
 
-    <?php if ($element['nav'] && $element['nav_below']): ?>
-    <?php echo $this->render("{$__dir}/template-nav") ?>
+    <?php if ($element['nav'] && $element['nav_below']) : ?>
+    <?php echo $this->render("{$__dir}/template-nav", compact('slides')) ?>
     <?php endif ?>
 
-</div>
-
-<?php endif ?>
+<?php echo $el->end() ?>

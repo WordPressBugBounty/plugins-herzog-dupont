@@ -8,6 +8,10 @@ namespace YOOtheme;
 defined('ABSPATH') or die();
 
 return [
+    '5.0.0-beta.0.9' => function ($node) {
+        Arr::updateKeys($node->props, ['thumbnav_nowrap' => 'thumbnav_shrink']);
+    },
+
     '2.8.0-beta.0.13' => function ($node) {
         foreach (['title_style', 'meta_style', 'content_style'] as $prop) {
             if (in_array(Arr::get($node->props, $prop), ['meta', 'lead'])) {

@@ -8,9 +8,8 @@ defined('ABSPATH') or die();
 $nav = $this->el('ul', [
 
     'class' => [
-
-        'el-nav',
-        'uk-{nav} [uk-flex-nowrap {@nav: thumbnav} {@thumbnav_nowrap}]',
+        'el-nav uk-slideshow-nav',
+        'uk-{nav} [uk-flex-nowrap {@nav: thumbnav} {@thumbnav_shrink}]',
 
         // Alignment
         'uk-flex-{nav_align} {@nav_below}',
@@ -23,7 +22,7 @@ $nav = $this->el('ul', [
         'uk-flex-center {@!nav_vertical} {@!nav_below} {@nav_position: bottom-center}',
     ],
 
-    'uk-margin' => !$element['nav_vertical'],
+    'uk-margin' => !$element['nav_vertical'] && ($element['nav'] !== 'thumbnav' || !$element['thumbnav_shrink']),
 ]);
 
 $container = $this->el('div', [
@@ -58,33 +57,31 @@ $container = $this->el('div', [
 <?php endif ?>
 
 <?php echo $nav($element, $element['nav_below'] && !$element['nav_color'] ? $container->attrs : []) ?>
-    <?php for($i = 1, $j = 0; $i <= 3; $i++) :
+    <?php foreach ($slides as $i => $slide) :
 
         // Image
         $image = $this->el('image', [
             'class' => [
-                'uk-text-{thumbnav_svg_color}' => $element['thumbnav_svg_inline'] && $element['thumbnav_svg_color'] && $this->isImage($props['thumbnail_' . $i] ?: $props['image_' . $i]) == 'svg',
+                'uk-text-{thumbnav_svg_color}' => $element['thumbnav_svg_inline'] && $element['thumbnav_svg_color'] && $this->isImage($slide['thumbnail'] ?: $slide['image']) == 'svg',
             ],
-            'src' => $props['thumbnail_' . $i] ?: $props['image_' . $i],
-            'alt' => $props['image_' . $i . '_alt'],
+            'src' => $slide['thumbnail'] ?: $slide['image'],
+            'alt' => $slide['image_alt'],
             'loading' => $element['image_loading'] ? false : null,
             'width' => $element['thumbnav_width'],
             'height' => $element['thumbnav_height'],
-            'focal_point' => $props["thumbnail_$i"] ? $props["thumbnail_{$i}_focal_point"] : $props["image_{$i}_focal_point"],
+            'focal_point' => $slide['thumbnail'] ? $slide['thumbnail_focal_point'] : $slide['image_focal_point'],
             'uk-svg' => (bool) $element['thumbnav_svg_inline'],
             'thumbnail' => true,
         ]);
 
         $thumbnail = $image->attrs['src'] && $element['nav'] == 'thumbnav' ? $image($element) : '';
     ?>
-    <?php if ($props['image_' . $i] || $props['video_' . $i]) : ?>
-    <li uk-slideshow-item="<?php echo $j++ ?>">
+    <li uk-slideshow-item="<?php echo $i ?>">
         <a href="#"><?php echo $thumbnail ?></a>
     </li>
-    <?php endif ?>
-    <?php endfor ?>
-</ul>
+    <?php endforeach ?>
+<?php echo $nav->end() ?>
 
 <?php if (!$element['nav_below'] || ($element['nav_below'] && $element['nav_color'])) : ?>
-</div>
+<?php echo $container->end() ?>
 <?php endif ?>

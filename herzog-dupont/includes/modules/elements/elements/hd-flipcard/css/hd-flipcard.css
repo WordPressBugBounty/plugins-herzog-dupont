@@ -36,6 +36,11 @@
 	position: static;
 }
 
+/* Animate the strokes of the back image with each flip */
+.hd-flipcard:not(.hd-flipcard-hover) .el-image-back.uk-animation-stroke {
+	animation-name: none;
+}
+
 /* flip right */
 .hd-flipcard-right.hd-flipcard-hover .hd-flipcard-inner {
 	transform: rotateY(180deg);

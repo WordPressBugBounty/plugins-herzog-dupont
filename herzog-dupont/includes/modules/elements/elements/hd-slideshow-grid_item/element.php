@@ -32,22 +32,35 @@ return [
     'transforms' => [
         'render' => function ($node, $params) {
             // Display
-            foreach (['title', 'meta', 'content', 'link', 'image', 'thumbnail'] as $key) {
+            foreach (['title', 'meta', 'content', 'link'] as $key) {
                 if (!$params['parent']->props["show_{$key}"]) {
                     $node->props[$key] = '';
-                    if ($key === 'image') {
-                        $node->props['image_1'] = '';
-                        $node->props['video_1'] = '';
-                        $node->props['image_2'] = '';
-                        $node->props['video_2'] = '';
-                        $node->props['image_3'] = '';
-                        $node->props['video_3'] = '';
-                    }
-                    if ($key === 'thumbnail') {
-                        $node->props['thumbnail_1'] = '';
-                        $node->props['thumbnail_2'] = '';
-                        $node->props['thumbnail_3'] = '';
-                    }
+                }
+            }
+
+            /**
+             * Auto-correct media rendering for dynamic content
+             *
+             * @var View $view
+             */
+            $view = app(View::class);
+
+            foreach ([1, 2, 3] as $i) {
+                if (!$params['parent']->props['show_image']) {
+                    $node->props["image_$i"] = '';
+                    $node->props["video_$i"] = '';
+                }
+
+                if (!$params['parent']->props['show_thumbnail']) {
+                    $node->props["thumbnail_$i"] = '';
+                }
+
+                if ($node->props["image_$i"] && $view->isVideo($node->props["image_$i"])) {
+                    $node->props["video_$i"] = $node->props["image_$i"];
+                    $node->props["image_$i"] = null;
+                } elseif ($node->props["video_$i"] && $view->isImage($node->props["video_$i"])) {
+                    $node->props["image_$i"] = $node->props["video_$i"];
+                    $node->props["video_$i"] = null;
                 }
             }
 
@@ -78,7 +91,6 @@ return [
         ],
         'video_1' => [
             'label' => 'Video 1',
-            'description' => 'Select a video file or enter a link from <a href="https://www.youtube.com" target="_blank">YouTube</a> or <a href="https://vimeo.com" target="_blank">Vimeo</a>.',
             'type' => 'video',
             'source' => true,
             'show' => '!image_1',
@@ -103,7 +115,6 @@ return [
         ],
         'video_2' => [
             'label' => 'Video 2',
-            'description' => 'Select a video file or enter a link from <a href="https://www.youtube.com" target="_blank">YouTube</a> or <a href="https://vimeo.com" target="_blank">Vimeo</a>.',
             'type' => 'video',
             'source' => true,
             'show' => '!image_2',
@@ -128,7 +139,6 @@ return [
         ],
         'video_3' => [
             'label' => 'Video 3',
-            'description' => 'Select a video file or enter a link from <a href="https://www.youtube.com" target="_blank">YouTube</a> or <a href="https://vimeo.com" target="_blank">Vimeo</a>.',
             'type' => 'video',
             'source' => true,
             'show' => '!image_3',

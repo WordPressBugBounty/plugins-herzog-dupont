@@ -19,7 +19,7 @@ if ($modal_id === '') {
 
 // The selector is printed into a style block. Characters that could end the rule or the
 // block are removed.
-$modal_selector = $modal_type === 'selector' ? trim(preg_replace('/[<>{}]/', '', (string) $props['modal_selector'])) : '';
+$modal_selector = $modal_type === 'selector' ? trim(preg_replace('/[<{}]/', '', (string) $props['modal_selector'])) : '';
 
 // The customizer always shows the button, so that every modal can be opened in the
 // preview, and never opens a modal by itself.
@@ -217,7 +217,8 @@ if ($has_buttons) {
     <?php endif ?>
 
     <?php if ($modal_selector !== '' && !$customizer) : ?>
-    <style>:is(<?php echo $modal_selector ?>):not(.uk-modal *) { display: none !important; }</style>
+    <?php // YOOtheme Pro adds the nonce of a Content Security Policy to it in Joomla ?>
+    <?php echo $this->el('style')([], ":is({$modal_selector}):not(.uk-modal *) { display: none !important; }") ?>
     <?php endif ?>
 
     <?php echo $modal($props) ?>

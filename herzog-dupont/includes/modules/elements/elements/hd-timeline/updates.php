@@ -8,6 +8,27 @@ namespace YOOtheme;
 defined('ABSPATH') or die();
 
 return [
+    '5.0.0-beta.0.2' => function ($node) {
+        $hasProp = fn($child, string $prop): bool => !empty($child->props->$prop) || !empty($child->source->props->$prop);
+
+        $onlyIcons = true;
+        foreach ($node->children ?? [] as $child) {
+            if (!$hasProp($child, 'icon') || $hasProp($child, 'image') || $hasProp($child, 'video')) {
+                $onlyIcons = false;
+                break;
+            }
+        }
+
+        if ($onlyIcons) {
+            $node->props['image_width'] = ($node->props['icon_width'] ?? '') ?: 80;
+
+            if ($node->props['icon_color'] ?? '') {
+                $node->props['image_svg_color'] = $node->props['icon_color'];
+            }
+        }
+        unset($node->props['icon_width'], $node->props['icon_color']);
+    },
+
     '2.8.0-beta.0.13' => function ($node) {
         foreach (['title_style', 'meta_style', 'content_style'] as $prop) {
             if (in_array(Arr::get($node->props, $prop), ['meta', 'lead'])) {

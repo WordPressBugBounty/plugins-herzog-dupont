@@ -5,66 +5,49 @@
 // No direct access to this file
 defined('ABSPATH') or die();
 
-// Resets
-if ($props['icon'] && !$props['image']) { $element['panel_image_no_padding'] = ''; }
-
 // Override default settings
 $element['panel_style'] = $props['panel_style'] ?: $element['panel_style'];
+$element['timeline_icon_width'] = (int) $props['timeline_icon_width'] ?: (int) $element['timeline_icon_width'];
+
+// Resets
+if ($props['icon'] && !$props['image']) { $element['panel_image_no_padding'] = ''; }
+if ($element['panel_style'] || !$props['image']) {
+    $element['image_box_decoration'] = '';
+    $element['image_transition_border'] = '';
+}
+
+// Override default settings
 $element['image_text_color'] = $props['image_text_color'] ?: $element['image_text_color'];
 
+// The meta text can move onto the line. An item with nothing else then shows only its marker and no empty panel.
+if (
+    $element['meta_align'] === 'timeline' &&
+    $props['title'] == '' &&
+    $props['content'] == '' &&
+    !$props['image'] &&
+    !$props['icon'] &&
+    !($props['link'] && ($props['link_text'] || $element['link_text']))
+) {
+    echo $this->render("{$__dir}/template-timeline_icon", compact('props', 'element'));
+    return;
+}
+
 // Image
-$props['image'] = $this->render("{$__dir}/template-image", compact('props'));
+$props['image'] = $this->render("{$__dir}/template-media", compact('props', 'element'));
 
 // New logic shortcuts
 $element['has_link'] = $props['link'] && $element['panel_link'];
 $element['has_panel_image_no_padding'] = $props['image'] && (!$element['panel_style'] || $element['panel_image_no_padding']) && $element['image_align'] != 'between';
 $element['has_no_padding'] = !$element['panel_style'] && (!$props['image'] || ($props['image'] && $element['image_align'] == 'between'));
 
-// Transition
-if ($element['image_transition'] || $element['image_transition_border']) {
-
-    $transition_toggle = $this->el('div', [
-        'class' => [
-            'uk-inline-clip [uk-transition-toggle {@image_link}]',
-            'tm-transition-border {@image_transition_border}',
-            'uk-border-{image_border}' => !$element['panel_style'] || ($element['panel_style'] && (!$element['panel_image_no_padding'] || $element['image_align'] == 'between')),
-            'uk-box-shadow-{image_box_shadow} {@!panel_style}',
-            'uk-box-shadow-hover-{image_hover_box_shadow} {@!panel_style}' => $props['link'] && ($element['image_link'] || $element['panel_link']),
-            'uk-margin[-{image_margin}]-top {@!image_margin: remove} {@!image_box_decoration}' => $element['image_align'] == 'between' || ($element['image_align'] == 'bottom' && !($element['panel_style'] && $element['panel_image_no_padding'])),
-        ],
-    ]);
-    $props['image'] = $transition_toggle($element, $props['image']);
-
-}
-
-// Decoration
-if ($props['image'] && $element['image_box_decoration']) {
-
-    $decoration = $this->el('div', [
-
-        'class' => [
-            'uk-box-shadow-bottom {@image_box_decoration: shadow}',
-            'tm-mask-default {@image_box_decoration: mask}',
-            'tm-box-decoration-{image_box_decoration: default|primary|secondary}',
-            'tm-box-decoration-inverse {@image_box_decoration_inverse} {@image_box_decoration: default|primary|secondary}',
-            'uk-inline {@!image_box_decoration: |shadow}',
-            'uk-margin[-{image_margin}]-top {@!image_margin: remove}' => $element['image_align'] == 'between' || ($element['image_align'] == 'bottom' && !($element['panel_style'] && $element['panel_image_no_padding'])),
-        ],
-
-    ]);
-
-    $props['image'] = $decoration($element, $props['image']);
-}
-
 // Timeline icon
-$props['timeline_icon'] = $this->render("{$__dir}/template-timeline_icon", compact('props'));
+$props['timeline_icon'] = $this->render("{$__dir}/template-timeline_icon", compact('props', 'element'));
 
 // Panel/Card/Tile
 $el = $this->el($props['item_element'] ?: 'div', [
 
     'class' => [
         'el-item',
-        'uk-margin[-{item_margin}]-top',
         'uk-margin-auto uk-width-{item_maxwidth}',
 
         // Match link container height
@@ -86,8 +69,8 @@ $link_container = $element['has_link'] ? $this->el('a') : null;
         'uk-padding[-{!panel_padding: default}] {@panel_style: |tile-.*} {@panel_padding} {@!has_panel_image_no_padding} {@!has_no_padding}',
         'uk-card-body {@panel_style: card-.*} {@panel_padding} {@!has_panel_image_no_padding} {@!has_no_padding}',
         'uk-margin-remove-first-child' => !in_array($element['image_align'], ['left', 'right']) || !($element['panel_padding'] && $element['has_panel_image_no_padding']),
-        'uk-flex {@panel_style} {@has_panel_image_no_padding} {@image_align: left|right}', // Let images cover the card/tile height if they have different heights
-        'uk-transition-toggle {@image_transition} {@panel_link}' => $props['image'],
+        'uk-flex uk-flex-column {@panel_style} {@has_panel_image_no_padding} {@image_align: left|right}', // Let images cover the card/tile height if they have different heights
+        'uk-transition-toggle {@panel_link}' => $props['image'] && ($element['image_transition'] || $element['image_transition_border']),
     ],
 
 ]);
@@ -98,7 +81,7 @@ $grid = $this->el('div', [
     'class' => [
         'uk-child-width-expand',
         $element['panel_style'] && $element['has_panel_image_no_padding']
-            ? 'uk-grid-collapse uk-grid-match'
+            ? 'uk-flex-1 uk-grid-collapse uk-grid-match'
             : ($element['image_grid_column_gap'] == $element['image_grid_row_gap']
                 ? 'uk-grid-{image_grid_column_gap}'
                 : '[uk-grid-column-{image_grid_column_gap}] [uk-grid-row-{image_grid_row_gap}]'),
@@ -139,6 +122,18 @@ $cell_content = $this->el('div', [
 
 ]);
 
+// Item container. Its own side of the line wins over the alternation, its own text alignment over the element's and the alignment towards the line.
+$container = $this->el('div', [
+
+    'class' => [
+        'hd-timeline-item-container',
+        'hd-timeline-item-align-{align}',
+        'uk-text-{text_align} {@text_align: justify}',
+        'uk-text-{text_align}[@{text_align_breakpoint} [uk-text-{text_align_fallback}]] {@text_align: left|center|right}',
+    ],
+
+]);
+
 // Link
 $link = include "{$__dir}/template-link.php";
 
@@ -162,7 +157,7 @@ if ($element['panel_style'] && $element['has_panel_image_no_padding']) {
 
 <?php echo $props['timeline_icon'] ?>
 
-<div class="hd-timeline-item-container">
+<?php echo $container($props) ?>
 
 <?php echo $el($element, $attrs) ?>
 
@@ -209,4 +204,4 @@ if ($element['panel_style'] && $element['has_panel_image_no_padding']) {
 
 <?php echo $el->end() ?>
 
-</div>
+<?php echo $container->end() ?>

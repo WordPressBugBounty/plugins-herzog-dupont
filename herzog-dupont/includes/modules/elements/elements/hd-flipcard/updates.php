@@ -8,6 +8,30 @@ namespace YOOtheme;
 defined('ABSPATH') or die();
 
 return [
+    '5.0.0-beta.0.2' => function ($node) {
+        $hasProp = fn(string $prop): bool => !empty($node->props[$prop]) || !empty($node->source->props->$prop);
+
+        foreach (['', '_back'] as $side) {
+            if ($hasProp("icon{$side}") && !$hasProp("image{$side}")) {
+                if (!empty($node->props["icon{$side}_width"])) {
+                    $node->props["image{$side}_width"] = $node->props["icon{$side}_width"];
+                }
+                if (!empty($node->props["icon{$side}_color"])) {
+                    $node->props["image{$side}_svg_color"] = $node->props["icon{$side}_color"];
+                }
+            }
+            unset($node->props["icon{$side}_width"], $node->props["icon{$side}_color"]);
+        }
+    },
+
+    '2.8.0-beta.0.13' => function ($node) {
+        foreach (['title_style', 'meta_style', 'content_style', 'title_back_style', 'meta_back_style', 'content_back_style'] as $prop) {
+            if (in_array(Arr::get($node->props, $prop), ['meta', 'lead'])) {
+                $node->props[$prop] = 'text-' . Arr::get($node->props, $prop);
+            }
+        }
+    },
+
     '2.7.0-beta.0.5' => function ($node) {
         if (
             isset($node->props['panel_style']) &&

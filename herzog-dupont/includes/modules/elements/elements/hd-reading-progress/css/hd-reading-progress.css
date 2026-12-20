@@ -1,6 +1,7 @@
 /* Herzog Dupont for YOOtheme Pro Copyright (C) 2026 Thomas Weidlich GNU GPL v3 */
 
-/* No separator while the reading time is still empty */
+/* No icon and separator while the reading time is still empty */
+.hd-reading-progress .el-icon:has(+ .el-reading-time:empty),
 .hd-reading-progress .el-reading-time:empty + .el-separator {
 	display: none;
 }

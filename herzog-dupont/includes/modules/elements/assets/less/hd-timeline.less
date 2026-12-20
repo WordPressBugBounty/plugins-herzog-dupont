@@ -6,6 +6,7 @@
 // Component:       `hd-timeline`
 //
 // Sub-objects:     `hd-timeline-line`
+//                  `hd-timeline-progress`
 //                  `hd-timeline-icon`
 //                  `hd-timeline-item`
 //
@@ -16,25 +17,45 @@
 
 @hd-timeline-line-color:            rgba(0, 0, 0, 0.1);
 @hd-timeline-line-width:            4px;
-@internal-hd-timeline-icon-size:    20px;
-@internal-hd-timeline-icon-padding: calc(0.3 * @internal-hd-timeline-icon-size);
+@hd-timeline-line-progress-color:   @global-primary-background;
+@hd-timeline-icon-background:       #fff;
+@hd-timeline-icon-border:           rgba(0, 0, 0, 0.1);
+// The icon stands on its own background, so its color follows that and not the section or the style
+@hd-timeline-icon-color:            contrast(@hd-timeline-icon-background, @global-color, @global-inverse-color);
+@internal-hd-timeline-icon-size:    40px;
+@internal-hd-timeline-icon-padding: 6px;
 @hd-timeline-item-container-margin: 40px;
+
+// The column takes the width of the widest marker. It is never narrower than an icon, so that the
+// items keep their place if all markers are dots.
+@internal-hd-timeline-icon-column:  minmax(calc(@internal-hd-timeline-icon-size + (@internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2), auto);
 
 /* ========================================================================
    Component: HD Timeline
  ========================================================================== */
 
+/*
+ * The columns and the position of line, icons and items in them are set by the alignment
+ */
+
 .hd-timeline-container {
+	display: grid;
+	column-gap: @hd-timeline-item-container-margin;
 	position: relative;
 }
 
+/* Line
+ ========================================================================== */
+
 .hd-timeline-container>.hd-timeline-line {
+	grid-column: var(--hd-timeline-line-column);
 	position: absolute;
+	top: 0;
+	left: 50%;
 	height: 100%;
 	width: @hd-timeline-line-width;
+	transform: translateX(-50%);
 	background-color: @hd-timeline-line-color;
-	border-color: @hd-timeline-line-color;
-	border-style: none;
 }
 
 .hd-timeline-container>.hd-timeline-line::after {
@@ -49,399 +70,353 @@
 	border-radius: 50%;
 }
 
-.hd-timeline-align-right>.hd-timeline-line {
-	left: calc(@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width / 2);
-	transform: none;
+/* Item
+ ========================================================================== */
+
+/*
+ * 1. Share the columns of the timeline, so that the icons of all items are centered on the line
+ */
+
+.hd-timeline-container>.hd-timeline-item {
+	display: grid;
+	grid-column: ~'1 / -1';
+	/* 1 */
+	grid-template-columns: subgrid;
+	align-items: start;
 }
 
-.hd-timeline-align-left>.hd-timeline-line {
-	left: calc(100% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width);
-	transform: translateX(-50%);
-}
+/*
+ * The line is the first child, so even children are the first, third, fifth ... item
+ * 1. With masonry, the next item covers the lower part of this one. Positioned, the container is painted above
+ *    the next item and stays clickable.
+ */
 
-.hd-timeline-align-right-alternate>.hd-timeline-line,
-.hd-timeline-align-left-alternate>.hd-timeline-line {
-	left: 50%;
-	transform: translateX(-50%);
-}
-
-.hd-timeline-align-right>div:nth-child(n)>.hd-timeline-item-container {
+.hd-timeline-container>.hd-timeline-item>.hd-timeline-item-container {
+	grid-column: var(--hd-timeline-item-even-column);
+	grid-row: 1;
+	/* 1 */
 	position: relative;
-	width: auto;
-	left: 0;
-	margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-	margin-right: 0;
 }
 
-.hd-timeline-align-left>div:nth-child(n)>.hd-timeline-item-container {
+.hd-timeline-container>.hd-timeline-item:nth-child(even)>.hd-timeline-item-container {
+	grid-column: var(--hd-timeline-item-odd-column);
+}
+
+/*
+ * An item on a chosen side of the line. Left is the start side and right the end side, like the columns they follow
+ * the reading direction. Without alternation, both sides are the one item column.
+ * The variables don't say left or right: YOOtheme Pro's right-to-left style swaps these words in text-align values.
+ * Same specificity as the rule for even children, so it has to come after it.
+ */
+
+.hd-timeline-container>.hd-timeline-item>.hd-timeline-item-container.hd-timeline-item-align-left {
+	grid-column: var(--hd-timeline-item-start-column);
+}
+
+.hd-timeline-container>.hd-timeline-item>.hd-timeline-item-container.hd-timeline-item-align-right {
+	grid-column: var(--hd-timeline-item-end-column);
+}
+
+/*
+ * Text towards the line. Start and end follow the reading direction, like the columns.
+ */
+
+.hd-timeline-text-align-line>.hd-timeline-item>.hd-timeline-item-container {
+	text-align: var(--hd-timeline-item-even-text-align);
+}
+
+.hd-timeline-text-align-line>.hd-timeline-item:nth-child(even)>.hd-timeline-item-container {
+	text-align: var(--hd-timeline-item-odd-text-align);
+}
+
+.hd-timeline-text-align-line>.hd-timeline-item>.hd-timeline-item-container.hd-timeline-item-align-left {
+	text-align: var(--hd-timeline-item-start-text-align);
+}
+
+.hd-timeline-text-align-line>.hd-timeline-item>.hd-timeline-item-container.hd-timeline-item-align-right {
+	text-align: var(--hd-timeline-item-end-text-align);
+}
+
+/* Masonry
+ ========================================================================== */
+
+/*
+ * The alternate alignments place each item on two rows, see the alignment below. They are rows of the timeline.
+ */
+
+.hd-timeline-masonry>.hd-timeline-item {
+	grid-template-rows: subgrid;
+}
+
+/*
+ * The container spans both rows, the marker keeps the first. So a row is never lower than its marker and the
+ * markers don't overlap.
+ * Same specificity as the rule for all items, so it has to come after it.
+ */
+
+.hd-timeline-masonry>.hd-timeline-item>.hd-timeline-item-container {
+	grid-row: ~'1 / span 2';
+}
+
+/* Icon
+ ========================================================================== */
+
+/*
+ * 1. Show above the line
+ */
+
+.hd-timeline-container>.hd-timeline-item>.el-timeline-icon {
+	grid-column: var(--hd-timeline-line-column);
+	grid-row: 1;
+	justify-self: center;
+	/* 1 */
 	position: relative;
-	width: auto;
-	left: 0;
-	margin-right: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-	margin-left: 0;
-}
-
-.hd-timeline-align-right-alternate>div:nth-child(even)>.hd-timeline-item-container {
-	position: relative;
-	width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-	left: 50%;
-	margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-	margin-right: 0;
-}
-
-.hd-timeline-align-right-alternate>div:nth-child(odd)>.hd-timeline-item-container {
-	position: relative;
-	width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-	left: 0;
-	margin-left: 0;
-}
-
-.hd-timeline-align-left-alternate>div:nth-child(even)>.hd-timeline-item-container {
-	position: relative;
-	width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-	left: 0;
-	margin-left: 0;
-}
-
-.hd-timeline-align-left-alternate>div:nth-child(odd)>.hd-timeline-item-container {
-	position: relative;
-	width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-	left: 50%;
-	margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-	margin-right: 0;
-}
-
-.hd-timeline-container>div>.el-timeline-icon {
-	position: absolute;
-	background-color: #fff;
-	border-radius: 50%;
-	border-width: @hd-timeline-line-width;
 	padding: @internal-hd-timeline-icon-padding;
-	border-style: solid;
+	background-color: @hd-timeline-icon-background;
+	color: @hd-timeline-icon-color;
+	border: @hd-timeline-line-width solid @hd-timeline-icon-border;
+	border-radius: 50%;
 }
 
-.hd-timeline-align-right>div>.el-timeline-icon {
-	left: 0;
+/*
+ * 1. Keep the circle round if an image is not cropped, like a vector image
+ */
+
+.hd-timeline-container>.hd-timeline-item>.el-timeline-icon img {
+	display: block;
+	/* 1 */
+	aspect-ratio: 1;
 }
 
-.hd-timeline-align-left>div>.el-timeline-icon {
-	left: calc(100% - (@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2);
+/*
+ * The image fills the circle. The template adds the padding to the size of the image.
+ */
+
+.hd-timeline-container>.hd-timeline-item>.hd-timeline-icon-cover {
+	padding: 0;
 }
 
-.hd-timeline-align-right-alternate>div>.el-timeline-icon,
-.hd-timeline-align-left-alternate>div>.el-timeline-icon {
-	left: calc(50% - @internal-hd-timeline-icon-size - @hd-timeline-line-width - @internal-hd-timeline-icon-padding);
+/*
+ * Text like a date. The column grows with the widest text.
+ * 1. Pill shape, at least as wide as it is high
+ */
+
+.hd-timeline-container>.hd-timeline-item>.hd-timeline-icon-text {
+	box-sizing: border-box;
+	padding: @internal-hd-timeline-icon-padding (@internal-hd-timeline-icon-padding * 2);
+	text-align: center;
+	/* 1 */
+	min-width: calc(1lh + (@internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2);
+	border-radius: 500px;
 }
 
-.hd-timeline-align-right>div>.hd-timeline-icon-default,
-.hd-timeline-align-left>div>.hd-timeline-icon-default,
-.hd-timeline-align-left-alternate>div>.hd-timeline-icon-default,
-.hd-timeline-align-right-alternate>div>.hd-timeline-icon-default {
-	margin-left: @internal-hd-timeline-icon-size;
+/* Scroll position
+ ========================================================================== */
+
+/*
+ * The bar moves inside an area that covers the line and the dot at its end, and hides it outside.
+ */
+
+.hd-timeline-line>.hd-timeline-progress {
+	position: absolute;
+	top: 0;
+	bottom: calc(@hd-timeline-line-width * -4);
+	left: 50%;
+	width: calc(@hd-timeline-line-width * 4);
+	transform: translateX(-50%);
+	overflow: hidden;
 }
 
+/*
+ * As high as the line. UIkit's parallax moves it from above the line down onto it.
+ * 1. Above the line until the parallax moves it, also without JavaScript
+ */
+
+.hd-timeline-progress>.hd-timeline-progress-bar {
+	position: relative;
+	height: calc(100% - @hd-timeline-line-width * 4);
+	width: @hd-timeline-line-width;
+	margin: 0 auto;
+	background-color: @hd-timeline-line-progress-color;
+	/* 1 */
+	transform: translateY(-100%);
+}
+
+/*
+ * The bar ends in a dot like the line, which marks the scroll position. At the end of the line it covers the dot of
+ * the line.
+ */
+
+.hd-timeline-progress>.hd-timeline-progress-bar::after {
+	content: '';
+	height: calc(@hd-timeline-line-width * 4);
+	width: calc(@hd-timeline-line-width * 4);
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	transform: translate(-50%, 100%);
+	background-color: inherit;
+	border-radius: 50%;
+}
+
+/*
+ * A ring over the border of the icon. UIkit's parallax fades it in once the scroll position has passed.
+ * 1. Hidden until the parallax shows it, also without JavaScript
+ */
+
+.hd-timeline-container>.hd-timeline-item>.el-timeline-icon>.hd-timeline-icon-progress {
+	position: absolute;
+	inset: -@hd-timeline-line-width;
+	border: @hd-timeline-line-width solid @hd-timeline-line-progress-color;
+	border-radius: inherit;
+	pointer-events: none;
+	/* 1 */
+	opacity: 0;
+}
+
+/* Alignment
+ ========================================================================== */
+
+.hd-timeline-mixin-left() {
+	grid-template-columns: minmax(0, 1fr) @internal-hd-timeline-icon-column;
+	--hd-timeline-line-column: ~"2 / 3";
+	--hd-timeline-item-odd-column: 1;
+	--hd-timeline-item-even-column: 1;
+	--hd-timeline-item-odd-text-align: end;
+	--hd-timeline-item-even-text-align: end;
+	--hd-timeline-item-start-column: 1;
+	--hd-timeline-item-end-column: 1;
+	--hd-timeline-item-start-text-align: end;
+	--hd-timeline-item-end-text-align: end;
+
+	// Masonry needs two sides
+	&.hd-timeline-masonry>.hd-timeline-item { grid-row: auto; }
+}
+
+.hd-timeline-mixin-right() {
+	grid-template-columns: @internal-hd-timeline-icon-column minmax(0, 1fr);
+	--hd-timeline-line-column: ~"1 / 2";
+	--hd-timeline-item-odd-column: 2;
+	--hd-timeline-item-even-column: 2;
+	--hd-timeline-item-odd-text-align: start;
+	--hd-timeline-item-even-text-align: start;
+	--hd-timeline-item-start-column: 2;
+	--hd-timeline-item-end-column: 2;
+	--hd-timeline-item-start-text-align: start;
+	--hd-timeline-item-end-text-align: start;
+
+	// Masonry needs two sides
+	&.hd-timeline-masonry>.hd-timeline-item { grid-row: auto; }
+}
+
+.hd-timeline-mixin-left-alternate() {
+	grid-template-columns: minmax(0, 1fr) @internal-hd-timeline-icon-column minmax(0, 1fr);
+	--hd-timeline-line-column: ~"2 / 3";
+	--hd-timeline-item-odd-column: 1;
+	--hd-timeline-item-even-column: 3;
+	--hd-timeline-item-odd-text-align: end;
+	--hd-timeline-item-even-text-align: start;
+	--hd-timeline-item-start-column: 1;
+	--hd-timeline-item-end-column: 3;
+	--hd-timeline-item-start-text-align: end;
+	--hd-timeline-item-end-text-align: start;
+
+	// Masonry: each item starts at the row the template computed for this alignment
+	&.hd-timeline-masonry>.hd-timeline-item { grid-row: ~'var(--hd-timeline-item-row-left-alternate) / span 2'; }
+}
+
+.hd-timeline-mixin-right-alternate() {
+	grid-template-columns: minmax(0, 1fr) @internal-hd-timeline-icon-column minmax(0, 1fr);
+	--hd-timeline-line-column: ~"2 / 3";
+	--hd-timeline-item-odd-column: 3;
+	--hd-timeline-item-even-column: 1;
+	--hd-timeline-item-odd-text-align: start;
+	--hd-timeline-item-even-text-align: end;
+	--hd-timeline-item-start-column: 1;
+	--hd-timeline-item-end-column: 3;
+	--hd-timeline-item-start-text-align: end;
+	--hd-timeline-item-end-text-align: start;
+
+	// Masonry: each item starts at the row the template computed for this alignment
+	&.hd-timeline-masonry>.hd-timeline-item { grid-row: ~'var(--hd-timeline-item-row-right-alternate) / span 2'; }
+}
+
+.hd-timeline-align-left { .hd-timeline-mixin-left(); }
+.hd-timeline-align-right { .hd-timeline-mixin-right(); }
+.hd-timeline-align-left-alternate { .hd-timeline-mixin-left-alternate(); }
+.hd-timeline-align-right-alternate { .hd-timeline-mixin-right-alternate(); }
+
+/* Phone landscape and bigger */
 @media (min-width: @breakpoint-small) {
-	.hd-timeline-align-right\@s>.hd-timeline-line {
-		left: calc(@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width / 2);
-		transform: none;
-	}
 
-	.hd-timeline-align-left\@s>.hd-timeline-line {
-		left: calc(100% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width);
-		transform: translateX(-50%);
-	}
+	.hd-timeline-align-left\@s { .hd-timeline-mixin-left(); }
+	.hd-timeline-align-right\@s { .hd-timeline-mixin-right(); }
+	.hd-timeline-align-left-alternate\@s { .hd-timeline-mixin-left-alternate(); }
+	.hd-timeline-align-right-alternate\@s { .hd-timeline-mixin-right-alternate(); }
 
-	.hd-timeline-align-right-alternate\@s>.hd-timeline-line {
-		left: 50%;
-		transform: translateX(-50%);
-	}
-
-	.hd-timeline-align-left-alternate\@s>.hd-timeline-line {
-		left: 50%;
-		transform: translateX(-50%);
-	}
-
-
-	.hd-timeline-align-right\@s>div:nth-child(n)>.hd-timeline-item-container {
-		width: auto;
-		left: 0;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-left\@s>div:nth-child(n)>.hd-timeline-item-container {
-		width: auto;
-		left: 0;
-		margin-right: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-right-alternate\@s>div:nth-child(even)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 50%;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-right-alternate\@s>div:nth-child(odd)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 0;
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-left-alternate\@s>div:nth-child(even)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 0;
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-left-alternate\@s>div:nth-child(odd)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 50%;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-right\@s>div>.el-timeline-icon {
-		left: 0;
-	}
-
-	.hd-timeline-align-left\@s>div>.el-timeline-icon {
-		left: calc(100% - (@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2);
-	}
-
-	.hd-timeline-align-right-alternate\@s>div>.el-timeline-icon,
-	.hd-timeline-align-left-alternate\@s>div>.el-timeline-icon {
-		left: calc(50% - @internal-hd-timeline-icon-size - @hd-timeline-line-width - @internal-hd-timeline-icon-padding);
-	}
 }
 
+/* Tablet landscape and bigger */
 @media (min-width: @breakpoint-medium) {
 
-	.hd-timeline-align-right\@m>.hd-timeline-line {
-		left: calc(@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width / 2);
-		transform: none;
-	}
+	.hd-timeline-align-left\@m { .hd-timeline-mixin-left(); }
+	.hd-timeline-align-right\@m { .hd-timeline-mixin-right(); }
+	.hd-timeline-align-left-alternate\@m { .hd-timeline-mixin-left-alternate(); }
+	.hd-timeline-align-right-alternate\@m { .hd-timeline-mixin-right-alternate(); }
 
-	.hd-timeline-align-left\@m>.hd-timeline-line {
-		left: calc(100% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width);
-		transform: translateX(-50%);
-	}
-
-	.hd-timeline-align-right-alternate\@m>.hd-timeline-line {
-		left: 50%;
-		transform: translateX(-50%);
-	}
-
-	.hd-timeline-align-left-alternate\@m>.hd-timeline-line {
-		left: 50%;
-		transform: translateX(-50%);
-	}
-
-
-	.hd-timeline-align-right\@m>div:nth-child(n)>.hd-timeline-item-container {
-		width: auto;
-		left: 0;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-left\@m>div:nth-child(n)>.hd-timeline-item-container {
-		width: auto;
-		left: 0;
-		margin-right: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-right-alternate\@m>div:nth-child(even)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 50%;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-right-alternate\@m>div:nth-child(odd)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 0;
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-left-alternate\@m>div:nth-child(even)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 0;
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-left-alternate\@m>div:nth-child(odd)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 50%;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-right\@m>div>.el-timeline-icon {
-		left: 0;
-	}
-
-	.hd-timeline-align-left\@m>div>.el-timeline-icon {
-		left: calc(100% - (@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2);
-	}
-
-	.hd-timeline-align-right-alternate\@m>div>.el-timeline-icon,
-	.hd-timeline-align-left-alternate\@m>div>.el-timeline-icon {
-		left: calc(50% - @internal-hd-timeline-icon-size - @hd-timeline-line-width - @internal-hd-timeline-icon-padding);
-	}
 }
 
+/* Desktop and bigger */
 @media (min-width: @breakpoint-large) {
 
-	.hd-timeline-align-right\@l>.hd-timeline-line {
-		left: calc(@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width / 2);
-		transform: none;
-	}
+	.hd-timeline-align-left\@l { .hd-timeline-mixin-left(); }
+	.hd-timeline-align-right\@l { .hd-timeline-mixin-right(); }
+	.hd-timeline-align-left-alternate\@l { .hd-timeline-mixin-left-alternate(); }
+	.hd-timeline-align-right-alternate\@l { .hd-timeline-mixin-right-alternate(); }
 
-	.hd-timeline-align-left\@l>.hd-timeline-line {
-		left: calc(100% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width);
-		transform: translateX(-50%);
-	}
-
-	.hd-timeline-align-right-alternate\@l>.hd-timeline-line {
-		left: 50%;
-		transform: translateX(-50%);
-	}
-
-	.hd-timeline-align-left-alternate\@l>.hd-timeline-line {
-		left: 50%;
-		transform: translateX(-50%);
-	}
-
-
-	.hd-timeline-align-right\@l>div:nth-child(n)>.hd-timeline-item-container {
-		width: auto;
-		left: 0;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-left\@l>div:nth-child(n)>.hd-timeline-item-container {
-		width: auto;
-		left: 0;
-		margin-right: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-right-alternate\@l>div:nth-child(even)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 50%;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-right-alternate\@l>div:nth-child(odd)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 0;
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-left-alternate\@l>div:nth-child(even)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 0;
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-left-alternate\@l>div:nth-child(odd)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 50%;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-right\@l>div>.el-timeline-icon {
-		left: 0;
-	}
-
-	.hd-timeline-align-left\@l>div>.el-timeline-icon {
-		left: calc(100% - (@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2);
-	}
-
-	.hd-timeline-align-right-alternate\@l>div>.el-timeline-icon,
-	.hd-timeline-align-left-alternate\@l>div>.el-timeline-icon {
-		left: calc(50% - @internal-hd-timeline-icon-size - @hd-timeline-line-width - @internal-hd-timeline-icon-padding);
-	}
 }
 
+/* Large screen and bigger */
 @media (min-width: @breakpoint-xlarge) {
 
-	.hd-timeline-align-right\@xl>.hd-timeline-line {
-		left: calc(@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width / 2);
-		transform: none;
+	.hd-timeline-align-left\@xl { .hd-timeline-mixin-left(); }
+	.hd-timeline-align-right\@xl { .hd-timeline-mixin-right(); }
+	.hd-timeline-align-left-alternate\@xl { .hd-timeline-mixin-left-alternate(); }
+	.hd-timeline-align-right-alternate\@xl { .hd-timeline-mixin-right-alternate(); }
+
+}
+
+// Inverse
+// ========================================================================
+
+@inverse-hd-timeline-line-color:    @inverse-global-border;
+@inverse-hd-timeline-line-progress-color: @inverse-global-primary-background;
+
+.hook-inverse() {
+
+	.hd-timeline-container>.hd-timeline-line {
+		background-color: @inverse-hd-timeline-line-color;
 	}
 
-	.hd-timeline-align-left\@xl>.hd-timeline-line {
-		left: calc(100% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width);
-		transform: translateX(-50%);
+	.hd-timeline-progress>.hd-timeline-progress-bar {
+		background-color: @inverse-hd-timeline-line-progress-color;
 	}
 
-	.hd-timeline-align-right-alternate\@xl>.hd-timeline-line {
-		left: 50%;
-		transform: translateX(-50%);
+	.hd-timeline-container>.hd-timeline-item>.el-timeline-icon>.hd-timeline-icon-progress {
+		border-color: @inverse-hd-timeline-line-progress-color;
 	}
 
-	.hd-timeline-align-left-alternate\@xl>.hd-timeline-line {
-		left: 50%;
-		transform: translateX(-50%);
+	/*
+	 * The circle keeps the color of the style in dark sections, so the text colors keep their normal values instead of
+	 * UIkit's light ones. A circle with its own color, which the template sets as `background-color` in the `style`
+	 * attribute, keeps the text colors of the section, as it does without a color option.
+	 */
+
+	.hd-timeline-container>.hd-timeline-item>.el-timeline-icon:not([style*="background-color"]) {
+		&.uk-text-muted { color: @text-muted-color !important; }
+		&.uk-text-emphasis { color: @text-emphasis-color !important; }
+		&.uk-text-primary { color: @text-primary-color !important; }
+		&.uk-text-secondary { color: @text-secondary-color !important; }
 	}
 
-	.hd-timeline-align-right\@xl>div:nth-child(n)>.hd-timeline-item-container {
-		width: auto;
-		left: 0;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-left\@xl>div:nth-child(n)>.hd-timeline-item-container {
-		width: auto;
-		left: 0;
-		margin-right: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2 + @hd-timeline-item-container-margin);
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-right-alternate\@xl>div:nth-child(even)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 50%;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-right-alternate\@xl>div:nth-child(odd)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 0;
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-left-alternate\@xl>div:nth-child(even)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 0;
-		margin-left: 0;
-	}
-
-	.hd-timeline-align-left-alternate\@xl>div:nth-child(odd)>.hd-timeline-item-container {
-		width: calc(50% - @internal-hd-timeline-icon-size - @internal-hd-timeline-icon-padding - @hd-timeline-line-width - @hd-timeline-item-container-margin);
-		left: 50%;
-		margin-left: calc((@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) + @hd-timeline-item-container-margin);
-		margin-right: 0;
-	}
-
-	.hd-timeline-align-right\@xl>div>.el-timeline-icon {
-		left: 0;
-	}
-
-	.hd-timeline-align-left\@xl>div>.el-timeline-icon {
-		left: calc(100% - (@internal-hd-timeline-icon-size + @internal-hd-timeline-icon-padding + @hd-timeline-line-width) * 2);
-	}
-
-	.hd-timeline-align-right-alternate\@xl>div>.el-timeline-icon,
-	.hd-timeline-align-left-alternate\@xl>div>.el-timeline-icon {
-		left: calc(50% - @internal-hd-timeline-icon-size - @hd-timeline-line-width - @internal-hd-timeline-icon-padding);
-	}
 }

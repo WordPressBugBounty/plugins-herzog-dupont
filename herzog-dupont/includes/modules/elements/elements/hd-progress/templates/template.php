@@ -5,16 +5,11 @@
 // No direct access to this file
 defined('ABSPATH') or die();
 
-// The colours are printed into a style block. Only characters that a CSS colour needs are
-// kept, so a value cannot end the declaration or the block.
+// The colours are printed into a style attribute. Only characters that a CSS colour needs
+// are kept, so a value cannot end the declaration.
 foreach (['progress_value_color', 'progress_background_color'] as $key) {
     $props[$key] = preg_replace('/[^#\w\s(),.%\/+-]/', '', (string) $props[$key]);
 }
-
-$uniqid = false;
-
-if ($props['progress_value_color'] || $props['progress_background_color'])
-    $uniqid = "hd-progress-{$layout_prefix}{$this->uid()}";
 
 $el = $this->el('div', [
 
@@ -26,12 +21,15 @@ $el = $this->el('div', [
 
 $progress = $this->el('progress', [
 
-    'id' => [
-        $uniqid => $uniqid,
-    ],
-
     'class' => [
         'uk-progress',
+        'hd-progress-value-color {@progress_value_color}',
+    ],
+
+    'style' => [
+        'background-color: {progress_background_color};',
+        // The value is a pseudo-element, so it gets its colour from the stylesheet
+        '--hd-progress-value-color: {progress_value_color};',
     ],
 
     // Start and stop value are passed as they are. An expression such as '{start}' is
@@ -57,34 +55,6 @@ $progress = $this->el('progress', [
 ?>
 
 <?php echo $el($props, $attrs) ?>
-
-    <?php if ($uniqid) : ?>
-    <style>
-    <?php if ($props['progress_value_color']) : ?>
-    #<?php echo $uniqid ?>.uk-progress::-webkit-progress-value {
-        background-color: <?php echo $props['progress_value_color'] ?>;
-    }
-
-    #<?php echo $uniqid ?>.uk-progress::-moz-progress-bar {
-        background-color: <?php echo $props['progress_value_color'] ?>;
-    }
-
-    #<?php echo $uniqid ?>.uk-progress::-ms-fill {
-        background-color: <?php echo $props['progress_value_color'] ?>;
-    }
-    <?php endif ?>
-
-    <?php if ($props['progress_background_color']) : ?>
-    #<?php echo $uniqid ?>.uk-progress {
-        background-color: <?php echo $props['progress_background_color'] ?>;
-    }
-
-    #<?php echo $uniqid ?>.uk-progress::-webkit-progress-bar {
-        background-color: <?php echo $props['progress_background_color'] ?>;
-    }
-    <?php endif ?>
-    </style>
-    <?php endif ?>
 
     <?php if ($props['content']) : ?>
     <div><?php echo $props['content'] ?></div>

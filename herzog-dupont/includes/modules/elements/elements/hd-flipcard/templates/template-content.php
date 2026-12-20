@@ -15,12 +15,19 @@ $title = $this->el($props['title_element'], [
         'uk-heading-{title_decoration}',
         'uk-font-{title_font_family}',
         'uk-text-{title_color} {@!title_color: background}',
-        'uk-margin[-{title_margin}]-top {@!title_margin: remove}',
-        'uk-margin-remove-top {@title_margin: remove}',
+        'uk-margin[-{title_margin}]-top',
         'uk-margin-remove-bottom',
     ],
 
 ]);
+
+$titleInner = $props['title_color'] == 'background' || $props['title_decoration'] == 'line' ? $this->el('span', [
+
+    'class' => [
+        'uk-text-background' => $props['title_color'] == 'background',
+    ],
+
+]) : null;
 
 // Meta
 $meta = $this->el($props['meta_element'], [
@@ -29,9 +36,10 @@ $meta = $this->el($props['meta_element'], [
         'el-meta',
         'uk-{meta_style}',
         'uk-text-{meta_color}',
-        'uk-margin[-{meta_margin}]-top {@!meta_margin: remove}',
-        'uk-margin-remove-bottom [uk-margin-{meta_margin: remove}-top]' => !in_array($props['meta_style'], ['', 'text-meta', 'text-lead', 'text-small', 'text-large']) || $props['meta_element'] != 'div',
+        'uk-margin[-{meta_margin}]-top',
+        'uk-margin-remove-bottom' => str_starts_with($props['meta_style'] ?? '', 'h') || $props['meta_element'] != 'div',
     ],
+
 ]);
 
 // Content
@@ -44,8 +52,8 @@ $content = $this->el('div', [
         'uk-dropcap {@content_dropcap}',
         'uk-column-{content_column}[@{content_column_breakpoint}]',
         'uk-column-divider {@content_column} {@content_column_divider}',
-        'uk-margin[-{content_margin}]-top {@!content_margin: remove}',
-        'uk-margin-remove-bottom [uk-margin-{content_margin: remove}-top]' => !in_array($props['content_style'], ['', 'text-meta', 'text-lead', 'text-small', 'text-large']),
+        'uk-margin[-{content_margin}]-top',
+        'uk-margin-remove-bottom' => str_starts_with($props['content_style'] ?? '', 'h'),
     ],
 
 ]);
@@ -92,32 +100,24 @@ $cell_content = $this->el('div', [
 
 ?>
 
-<?php if ($props['title'] && $props['title_align'] == 'left') : ?>
+<?php if ($props['title'] != '' && $props['title_align'] == 'left') : ?>
 <?php echo $grid($props) ?>
     <?php echo $cell_title($props) ?>
 <?php endif ?>
 
-        <?php if ($props['meta'] && $props['meta_align'] == 'above-title') : ?>
+        <?php if ($props['meta'] != '' && $props['meta_align'] == 'above-title') : ?>
         <?php echo $meta($props, $props['meta']) ?>
         <?php endif ?>
 
-        <?php if ($props['title']) : ?>
-        <?php echo $title($props) ?>
-            <?php if ($props['title_color'] == 'background') : ?>
-            <span class="uk-text-background"><?php echo $props['title'] ?></span>
-            <?php elseif ($props['title_decoration'] == 'line') : ?>
-            <span><?php echo $props['title'] ?></span>
-            <?php else : ?>
-            <?php echo $props['title'] ?>
-            <?php endif ?>
-        <?php echo $title->end() ?>
+        <?php if ($props['title'] != '') : ?>
+        <?php echo $title($props, $titleInner ? $titleInner([], $props['title']) : $props['title']) ?>
         <?php endif ?>
 
-        <?php if ($props['meta'] && $props['meta_align'] == 'below-title') : ?>
+        <?php if ($props['meta'] != '' && $props['meta_align'] == 'below-title') : ?>
         <?php echo $meta($props, $props['meta']) ?>
         <?php endif ?>
 
-    <?php if ($props['title'] && $props['title_align'] == 'left') : ?>
+    <?php if ($props['title'] != '' && $props['title_align'] == 'left') : ?>
     <?php echo $cell_title->end() ?>
     <?php echo $cell_content($props) ?>
     <?php endif ?>
@@ -126,15 +126,15 @@ $cell_content = $this->el('div', [
         <?php echo $props['image'] ?>
         <?php endif ?>
 
-        <?php if ($props['meta'] && $props['meta_align'] == 'above-content') : ?>
+        <?php if ($props['meta'] != '' && $props['meta_align'] == 'above-content') : ?>
         <?php echo $meta($props, $props['meta']) ?>
         <?php endif ?>
 
-        <?php if ($props['content']) : ?>
+        <?php if ($props['content'] != '') : ?>
         <?php echo $content($props, $props['content']) ?>
         <?php endif ?>
 
-        <?php if ($props['meta'] && $props['meta_align'] == 'below-content') : ?>
+        <?php if ($props['meta'] != '' && $props['meta_align'] == 'below-content') : ?>
         <?php echo $meta($props, $props['meta']) ?>
         <?php endif ?>
 
@@ -142,7 +142,7 @@ $cell_content = $this->el('div', [
         <?php echo $link_container($props, $link($props, $props['link_text'])) ?>
         <?php endif ?>
 
-<?php if ($props['title'] && $props['title_align'] == 'left') : ?>
+<?php if ($props['title'] != '' && $props['title_align'] == 'left') : ?>
     <?php echo $cell_content->end() ?>
 <?php echo $grid->end() ?>
 <?php endif ?>

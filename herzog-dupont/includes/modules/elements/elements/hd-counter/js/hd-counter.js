@@ -65,20 +65,27 @@ UIkit.util.ready(() => {
 				let perimeter = 2 * Math.PI * el.dataset.radius,
 					circle = el.querySelector('.hd-counter-value'),
 					numberEl = el.querySelector('.el-number'),
-					svg = el.querySelector('.hd-counter-circle');
-
-				if (svg) { svg.setAttribute('id', el.dataset.uniqid); }
+					duration = Number(el.dataset.duration);
 
 				if (circle) {
 					// A missing or empty percentage leaves the circle empty instead of full.
 					const percentage = (el.dataset.percentage ?? '').trim() === '' ? 0 : Number(el.dataset.percentage);
 
-					circle.style.strokeDashoffset = perimeter * (1 - (Number.isFinite(percentage) ? percentage : 0) / 100);
+					const dashoffset = perimeter * (1 - (Number.isFinite(percentage) ? percentage : 0) / 100);
+
+					circle.style.strokeDashoffset = dashoffset;
 					circle.style.strokeDasharray = perimeter;
+
+					if (duration > 0) {
+						circle.animate(
+							[{ strokeDashoffset: perimeter }, { strokeDashoffset: dashoffset }],
+							{ duration, easing: 'ease' }
+						);
+					}
 				}
 
 				if (numberEl) {
-					countUp(numberEl, 0, el.dataset.number, Number(el.dataset.duration), el.dataset.separatorLocale);
+					countUp(numberEl, 0, el.dataset.number, duration, el.dataset.separatorLocale);
 				}
 
 				el.setAttribute('data-animated', true);
